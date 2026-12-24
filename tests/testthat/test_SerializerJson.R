@@ -14,6 +14,64 @@ test_that("SerializerJson works as expected", {
 
 
 
+test_that("SerializerJson drops the largest fields if max_nchar is exceeded", {
+  long <- strrep("x", 3000)
+  x <- lgr::LogEvent$new(
+    msg = "test", logger = lgr::lgr, a = 1, big = long, medium = strrep("y", 50), b = "z"
+  )
+  x$rawMsg <- NULL
+  ser <- function(max_nchar) SerializerJson$new(max_nchar = max_nchar)$serialize(x)
+
+  # no limit by default
+  expect_silent(full <- SerializerJson$new()$serialize(x))
+  expect_identical(jsonlite::fromJSON(full)$big, long)
+
+  # the limit is inclusive
+  expect_silent(ser(nchar(full)))
+  expect_warning(r <- ser(nchar(full) - 1), "'big'$")
+  expect_setequal(names(jsonlite::fromJSON(r)), c("a", "medium", "b"))
+
+  expect_warning(r <- ser(20), "'big', 'medium'$")
+  expect_identical(jsonlite::fromJSON(r), list(a = 1L, b = "z"))
+
+  # nothing fits
+  expect_warning(r <- ser(3), "'big', 'medium'")
+  expect_identical(r, NA_character_)
+
+  expect_error(SerializerJson$new(max_nchar = "a"), "max_nchar")
+})
+
+
+
+
+test_that("AppenderDbi stores events that exceed max_nchar", {
+  con <- DBI::dbConnect(RSQLite::SQLite(), ":memory:")
+  on.exit(DBI::dbDisconnect(con))
+
+  lo <- LayoutSqlite$new(
+    col_types = c(level = "integer", msg = "TEXT", fields = "TEXT"),
+    serialized_cols = list(
+      fields = SerializerJson$new(
+        cols_exclude = c("level", "timestamp", "logger", "caller", "msg", "rawMsg"),
+        max_nchar = 20
+      )
+    )
+  )
+  l <- Logger$new(
+    "test/max_nchar",
+    appenders = list(db = AppenderDbi$new(con, table = "log", layout = lo, buffer_size = 0)),
+    propagate = FALSE
+  )
+
+  expect_warning(l$info("hello", big = strrep("x", 50), b = "z"), "'big'")
+  res <- DBI::dbGetQuery(con, "select msg, fields from log")
+  expect_identical(res$msg, "hello")
+  expect_identical(res$fields, '{"b":"z"}')
+})
+
+
+
+
 test_that("unpack_json_cols works", {
 
   con <- DBI::dbConnect(RSQLite::SQLite(), ":memory:")

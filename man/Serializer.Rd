@@ -61,20 +61,52 @@ The objects of this class are cloneable with this method.
   cols = "*",
   cols_exclude = c("level", "timestamp", "logger", "caller", "msg"),
   col_filter = is.atomic,
-  max_nchar = 2048L,
+  max_nchar = Inf,
   auto_unbox = TRUE
 )}\if{html}{\out{</div>}}
 }
 
+\subsection{Arguments}{
+\if{html}{\out{<div class="arguments">}}
+\describe{
+\item{\code{cols}}{currently not used}
+
+\item{\code{cols_exclude}}{\code{character} vector. Names of fields that are not
+serialized.}
+
+\item{\code{col_filter}}{a \code{function} that returns \code{TRUE} for the values that
+should be serialized.}
+
+\item{\code{max_nchar}}{\code{numeric} scalar. Maximum number of characters of the JSON
+string, e.g. the size of the database column. If the JSON is longer, the
+largest fields are dropped with a warning until it fits. The default is
+no limit.}
+
+\item{\code{auto_unbox}}{passed on to \code{\link[jsonlite:fromJSON]{jsonlite::toJSON()}}.}
+}
+\if{html}{\out{</div>}}
+}
 }
 \if{html}{\out{<hr>}}
 \if{html}{\out{<a id="method-SerializerJson-serialize"></a>}}
 \if{latex}{\out{\hypertarget{method-SerializerJson-serialize}{}}}
 \subsection{Method \code{serialize()}}{
+Serialize the fields of an event
 \subsection{Usage}{
 \if{html}{\out{<div class="r">}}\preformatted{SerializerJson$serialize(event)}\if{html}{\out{</div>}}
 }
 
+\subsection{Arguments}{
+\if{html}{\out{<div class="arguments">}}
+\describe{
+\item{\code{event}}{a \link[lgr:LogEvent]{lgr::LogEvent}.}
+}
+\if{html}{\out{</div>}}
+}
+\subsection{Returns}{
+a JSON string, or \code{NA} if there are no fields to serialize or none
+fits within \code{max_nchar}.
+}
 }
 \if{html}{\out{<hr>}}
 \if{html}{\out{<a id="method-SerializerJson-clone"></a>}}
