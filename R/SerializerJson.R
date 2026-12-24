@@ -28,30 +28,69 @@ SerializerJson <- R6::R6Class(
     max_nchar = NULL,
     auto_unbox = NULL,
 
+    #' @param cols currently not used
+    #' @param cols_exclude `character` vector. Names of fields that are not
+    #'   serialized.
+    #' @param col_filter a `function` that returns `TRUE` for the values that
+    #'   should be serialized.
+    #' @param max_nchar `numeric` scalar. Maximum number of characters of the JSON
+    #'   string, e.g. the size of the database column. If the JSON is longer, the
+    #'   largest fields are dropped with a warning until it fits. The default is
+    #'   no limit.
+    #' @param auto_unbox passed on to [jsonlite::toJSON()].
     initialize = function(
       cols = "*",
       cols_exclude = c("level", "timestamp", "logger", "caller", "msg"),
       col_filter = is.atomic,
-      max_nchar = 2048L,
+      max_nchar = Inf,
       auto_unbox = TRUE
     ){
+      assert(
+        is.numeric(max_nchar) && length(max_nchar) == 1L && !is.na(max_nchar),
+        "`max_nchar` must be a single number"
+      )
+
       self$cols <- cols
       self$cols_exclude <- cols_exclude
       self$col_filter <- col_filter
-      self$max_nchar <- nchar
+      self$max_nchar <- max_nchar
       self$auto_unbox <- auto_unbox
     },
 
+    #' @description Serialize the fields of an event
+    #' @param event a [lgr::LogEvent].
+    #' @return a JSON string, or `NA` if there are no fields to serialize or none
+    #'   fits within `max_nchar`.
     serialize = function(event){
       vals <- event$values
       vals <- vals[!names(vals) %in% self$cols_exclude]
       vals <- vals[vapply(vals, self$col_filter, logical(1), USE.NAMES = FALSE)]
 
-      if (length(vals)){
-        jsonlite::toJSON(vals, auto_unbox = self$auto_unbox)
-      } else {
-        NA_character_
+      if (!length(vals)){
+        return(NA_character_)
       }
+
+      to_json <- function(x) jsonlite::toJSON(x, auto_unbox = self$auto_unbox)
+      json <- to_json(vals)
+      if (nchar(json) <= self$max_nchar){
+        return(json)
+      }
+
+      # drop whole fields, because truncated JSON would be invalid
+      sizes <- vapply(seq_along(vals), function(i) nchar(to_json(vals[i])), integer(1))
+      dropped <- integer()
+      for (i in order(sizes, decreasing = TRUE)){
+        dropped <- c(dropped, i)
+        json <- if (length(dropped) < length(vals)) to_json(vals[-dropped]) else NA_character_
+        if (is.na(json) || nchar(json) <= self$max_nchar) break
+      }
+
+      warning(
+        "Dropped fields to keep the JSON within ", self$max_nchar, " characters: ",
+        paste0("'", names(vals)[dropped], "'", collapse = ", "),
+        call. = FALSE
+      )
+      json
     }
   )
 )

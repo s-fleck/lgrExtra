@@ -19,6 +19,9 @@
   serializers that do not inherit from `Serializer`
 - Fix `AppenderPool` never returning a connection to the pool if `layout` was not
   set, so that it could not be created with a pool of size 1
+- Fix `max_nchar` of `SerializerJson` having no effect. If the JSON is longer, the
+  largest fields are now dropped with a warning. The default is now `Inf` instead
+  of `2048`, so nothing is dropped unless you set a limit (#17)
 
 
 # 0.2.2
