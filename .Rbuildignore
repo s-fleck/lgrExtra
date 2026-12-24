@@ -15,3 +15,5 @@
 ^_pkgdown.yaml$
 ^revdep$
 ^CRAN-SUBMISSION$
+^AGENTS\.md$
+^CLAUDE\.md$
