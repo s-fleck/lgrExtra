@@ -1,0 +1,106 @@
+# lgrExtra
+
+Extra appenders for logging to push notifications, email, databases, and
+other destinations for [lgr](https://github.com/s-fleck/lgr). Please
+refer to the [function
+reference](https://s-fleck.github.io/lgrExtra/reference/index.html) for
+details and examples
+
+# Development status
+
+The appenders provided by lgrExtra are of varying stability.
+Elasticsearch and Dynatrace are ready for production use (I use them in
+production), but Database-based appenders are still considered
+experimental and more of a prove-of-concept. AppenderDynatrace is still
+labeled `experimental` because the it is rather new and the default
+layout might still change in minor ways.
+
+| Appender | Description | Backend | Status |
+|----|----|----|----|
+| AppenderAWSCloudWatchLog | Amazon AWS CloudWatch Log | [paws.management](https://cran.r-project.org/package=paws.management) | [![Lifecycle: experimental](https://img.shields.io/badge/lifecycle-experimental-orange.svg)](https://lifecycle.r-lib.org/articles/stages.html#experimental) |
+| AppenderElasticSearch | ElasticSearch | [elastic](https://cran.r-project.org/package=elastic) | [![Lifecycle: stable](https://img.shields.io/badge/lifecycle-stable-brightgreen.svg)](https://lifecycle.r-lib.org/articles/stages.html#stable) |
+| AppenderDbi | Databases | [DBI](https://cran.r-project.org/package=DBI) | [![Lifecycle: experimental](https://img.shields.io/badge/lifecycle-experimental-orange.svg)](https://lifecycle.r-lib.org/articles/stages.html#experimental) |
+| AppenderGmail | E-mail via Gmail REST API | [gmailr](https://cran.r-project.org/package=gmailr) | [![Lifecycle: experimental](https://img.shields.io/badge/lifecycle-experimental-orange.svg)](https://lifecycle.r-lib.org/articles/stages.html#experimental) |
+| AppenderPool | Databases (via connection pool) | [pool](https://cran.r-project.org/package=pool) | [![Lifecycle: experimental](https://img.shields.io/badge/lifecycle-experimental-orange.svg)](https://lifecycle.r-lib.org/articles/stages.html#experimental) |
+| AppenderPushbullet | Pushbullet (mobile phone push notifications) | [RPushbullet](https://cran.r-project.org/package=RPushbullet) | [![Lifecycle: stable](https://img.shields.io/badge/lifecycle-stable-brightgreen.svg)](https://lifecycle.r-lib.org/articles/stages.html#stable) |
+| AppenderSendmail | E-mail via SMTP | [sendmailR](https://cran.r-project.org/package=sendmailR) | [![Lifecycle: stable](https://img.shields.io/badge/lifecycle-stable-brightgreen.svg)](https://lifecycle.r-lib.org/articles/stages.html#stable) |
+| AppenderSyslog | Linux Syslog | [rsyslog](https://cran.r-project.org/package=rsyslog) | [![Lifecycle: stable](https://img.shields.io/badge/lifecycle-stable-brightgreen.svg)](https://lifecycle.r-lib.org/articles/stages.html#stable) |
+| AppenderDynatrace | Dynatrace | [httr2](https://cran.r-project.org/package=httr2) | [![Lifecycle: experimental](https://img.shields.io/badge/lifecycle-experimental-orange.svg)](https://lifecycle.r-lib.org/articles/stages.html#experimental) |
+
+## Installation
+
+You can install the stable version from CRAN
+
+``` r
+
+install.packages("lgrExtra")
+```
+
+or the current development version directly from github
+
+``` r
+
+#install.packages("remotes")
+remotes::install_github("s-fleck/lgrExtra")
+```
+
+# Package index
+
+## Appenders
+
+- [`AppenderAWSCloudWatchLog`](https://s-fleck.github.io/lgrExtra/reference/AppenderAWSCloudWatchLog.md)
+  : Log to AWS CloudWatch Logs
+- [`AppenderDbi`](https://s-fleck.github.io/lgrExtra/reference/AppenderDbi.md)
+  : Log to databases via DBI
+- [`AppenderDynatrace`](https://s-fleck.github.io/lgrExtra/reference/AppenderDynatrace.md)
+  : Log to Dynatrace via HTTP
+- [`AppenderElasticSearch`](https://s-fleck.github.io/lgrExtra/reference/AppenderElasticSearch.md)
+  : Log to ElasticSearch
+- [`AppenderGmail`](https://s-fleck.github.io/lgrExtra/reference/AppenderGmail.md)
+  : Send emails via the Gmail REST API
+- [`AppenderSendmail`](https://s-fleck.github.io/lgrExtra/reference/AppenderSendmail.md)
+  : Send emails via sendmailR
+- [`AppenderPool`](https://s-fleck.github.io/lgrExtra/reference/AppenderPool.md)
+  : Log to databases via pool
+- [`AppenderPushbullet`](https://s-fleck.github.io/lgrExtra/reference/AppenderPushbullet.md)
+  : Send push-notifications via RPushbullet
+- [`AppenderSyslog`](https://s-fleck.github.io/lgrExtra/reference/AppenderSyslog.md)
+  : Log to the POSIX system log
+
+## Other functions and classes
+
+- [`LayoutDbi`](https://s-fleck.github.io/lgrExtra/reference/LayoutDbi.md)
+  [`LayoutSqlite`](https://s-fleck.github.io/lgrExtra/reference/LayoutDbi.md)
+  [`LayoutRjdbc`](https://s-fleck.github.io/lgrExtra/reference/LayoutDbi.md)
+  [`LayoutRjdbcDb2`](https://s-fleck.github.io/lgrExtra/reference/LayoutDbi.md)
+  [`LayoutDb2`](https://s-fleck.github.io/lgrExtra/reference/LayoutDbi.md)
+  [`LayoutMySql`](https://s-fleck.github.io/lgrExtra/reference/LayoutDbi.md)
+  [`LayoutPostgres`](https://s-fleck.github.io/lgrExtra/reference/LayoutDbi.md)
+  : Format log events for output to databases
+- [`LayoutElasticSearch`](https://s-fleck.github.io/lgrExtra/reference/LayoutElasticSearch.md)
+  : Format log events for output to ElasticSearch
+- [`transform_event_elasticsearch()`](https://s-fleck.github.io/lgrExtra/reference/ElasticSearchLayout.md)
+  [`ElasticSearchLayout`](https://s-fleck.github.io/lgrExtra/reference/ElasticSearchLayout.md)
+  : A json layout for Elasticsearch ingestion
+- [`transform_event_dynatrace()`](https://s-fleck.github.io/lgrExtra/reference/DynatraceLayout.md)
+  [`DynatraceLayout`](https://s-fleck.github.io/lgrExtra/reference/DynatraceLayout.md)
+  : A json layout for Dynatrace ingestion
+- [`Serializer`](https://s-fleck.github.io/lgrExtra/reference/Serializer.md)
+  [`SerializerJson`](https://s-fleck.github.io/lgrExtra/reference/Serializer.md)
+  : Serializers
+- [`select_dbi_layout()`](https://s-fleck.github.io/lgrExtra/reference/select_dbi_layout.md)
+  : Automatically select appropriate layout for logging to a database
+- [`unpack_json_cols()`](https://s-fleck.github.io/lgrExtra/reference/unpack_json_cols.md)
+  : Unserialize data frame columns that contain JSON
+- [`as_unix_epoch_ms()`](https://s-fleck.github.io/lgrExtra/reference/as_unix_epoch_ms.md)
+  : Convert POSIXct to Unix Epoch milliseconds
+
+## Abstract classes
+
+For developers only
+
+- [`AppenderDigest`](https://s-fleck.github.io/lgrExtra/reference/AppenderDigest.md)
+  : Abstract class for digests (multi-log message notifications)
+- [`AppenderMail`](https://s-fleck.github.io/lgrExtra/reference/AppenderMail.md)
+  : Abstract class for email Appenders
+
