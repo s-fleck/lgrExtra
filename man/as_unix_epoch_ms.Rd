@@ -4,11 +4,14 @@
 \alias{as_unix_epoch_ms}
 \title{Convert POSIXct to Unix Epoch milliseconds}
 \usage{
-as_unix_epoch_ms(x)
+as_unix_epoch_ms(x, digits = 0)
 }
 \arguments{
 \item{x}{a \code{POSIXct} vector}
+
+\item{digits}{an \code{integer} scalar. Number of decimal places to round to.}
 }
 \description{
-Convert POSIXct to Unix Epoch milliseconds
+Useful for log targets that expect timestamps as unix epoch milliseconds,
+such as Dynatrace and Elasticsearch.
 }

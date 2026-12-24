@@ -10,6 +10,25 @@ The \verb{$new()} method returns an \link[R6:R6Class]{R6::R6} that inherits from
 \description{
 Log to Dynatrace via the Dynatrace log ingestion API.
 }
+\examples{
+
+## ------------------------------------------------
+## Method `AppenderDynatrace$set_httr2_req_callback`
+## ------------------------------------------------
+
+if (requireNamespace("httr2", quietly = TRUE)) {
+  app <- AppenderDynatrace$new(
+    url = "https://example.com/api/v2/logs/ingest",
+    api_key = "my-api-token"
+  )
+
+  # Add a timeout and retry on transient errors
+  app$set_httr2_req_callback(function(req) {
+    req <- httr2::req_timeout(req, seconds = 10)
+    httr2::req_retry(req, max_tries = 2)
+  })
+}
+}
 \seealso{
 \url{https://docs.dynatrace.com/docs/analyze-explore-automate/logs/lma-log-ingestion/lma-log-ingestion-via-api}
 
@@ -33,6 +52,9 @@ Other Appenders:
 \item{\code{url}}{a \code{string} url}
 
 \item{\code{api_key}}{a \code{string} api_key. Also referred to as "Api Token"}
+
+\item{\code{httr2_req_callback}}{a \code{function} or \code{NULL}. See
+\verb{$set_httr2_req_callback()}}
 }
 \if{html}{\out{</div>}}
 }
@@ -42,6 +64,7 @@ Other Appenders:
 \item \href{#method-AppenderDynatrace-new}{\code{AppenderDynatrace$new()}}
 \item \href{#method-AppenderDynatrace-set_url}{\code{AppenderDynatrace$set_url()}}
 \item \href{#method-AppenderDynatrace-set_api_key}{\code{AppenderDynatrace$set_api_key()}}
+\item \href{#method-AppenderDynatrace-set_httr2_req_callback}{\code{AppenderDynatrace$set_httr2_req_callback()}}
 \item \href{#method-AppenderDynatrace-get_data}{\code{AppenderDynatrace$get_data()}}
 \item \href{#method-AppenderDynatrace-show}{\code{AppenderDynatrace$show()}}
 \item \href{#method-AppenderDynatrace-flush}{\code{AppenderDynatrace$flush()}}
@@ -82,7 +105,8 @@ Other Appenders:
   flush_on_exit = TRUE,
   flush_on_rotate = TRUE,
   should_flush = NULL,
-  filters = NULL
+  filters = NULL,
+  httr2_req_callback = NULL
 )}\if{html}{\out{</div>}}
 }
 
@@ -92,6 +116,9 @@ Other Appenders:
 \item{\code{url}}{see section \emph{Fields}}
 
 \item{\code{threshold, flush_threshold, layout, buffer_size}}{see \link[lgr:AppenderBuffer]{lgr::AppenderBuffer}}
+
+\item{\code{httr2_req_callback}}{\code{NULL} or a \code{function} that takes an \pkg{httr2}
+request as its only argument and returns the modified request.}
 }
 \if{html}{\out{</div>}}
 }
@@ -111,6 +138,48 @@ Other Appenders:
 \subsection{Method \code{set_api_key()}}{
 \subsection{Usage}{
 \if{html}{\out{<div class="r">}}\preformatted{AppenderDynatrace$set_api_key(api_key)}\if{html}{\out{</div>}}
+}
+
+}
+\if{html}{\out{<hr>}}
+\if{html}{\out{<a id="method-AppenderDynatrace-set_httr2_req_callback"></a>}}
+\if{latex}{\out{\hypertarget{method-AppenderDynatrace-set_httr2_req_callback}{}}}
+\subsection{Method \code{set_httr2_req_callback()}}{
+Set a callback \code{function} that modifies the \pkg{httr2}
+request before it is sent, for example to configure retries, timeouts or
+a proxy.
+
+The callback is called once per flush, not once per log event or retry.
+Please note that:
+\itemize{
+\item The request contains the API token, so be careful when printing or
+storing it.
+\item The callback must not log to a logger that uses this appender, as this
+can lead to infinite recursion.
+\item Retries block the \R session. With the default \code{buffer_size = 0} this
+can delay individual log calls.
+}
+\subsection{Usage}{
+\if{html}{\out{<div class="r">}}\preformatted{AppenderDynatrace$set_httr2_req_callback(httr2_req_callback)}\if{html}{\out{</div>}}
+}
+
+\subsection{Examples}{
+\if{html}{\out{<div class="r example copy">}}
+\preformatted{if (requireNamespace("httr2", quietly = TRUE)) {
+  app <- AppenderDynatrace$new(
+    url = "https://example.com/api/v2/logs/ingest",
+    api_key = "my-api-token"
+  )
+
+  # Add a timeout and retry on transient errors
+  app$set_httr2_req_callback(function(req) {
+    req <- httr2::req_timeout(req, seconds = 10)
+    httr2::req_retry(req, max_tries = 2)
+  })
+}
+}
+\if{html}{\out{</div>}}
+
 }
 
 }
