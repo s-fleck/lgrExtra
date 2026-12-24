@@ -110,6 +110,32 @@ settings based on <code>conn</code> and - if it exists in the database already -
 new table will be created with the <code>col_types</code> from <code>layout</code>.</p>
     </div>
     <div class="section level2">
+    <h2 id="config-files">Config Files<a class="anchor" aria-label="anchor" href="#config-files"></a></h2>
+
+
+
+<p>In config files for <code>lgr::load_config()</code> (requires lgr 0.6.0), <code>conn</code> is the
+name of a function that returns the connection:</p>
+<p></p><div class="sourceCode yaml"><pre><code><span id="cb1-1"><a href="#cb1-1" tabindex="-1"></a><span class="fu">appenders</span><span class="kw">:</span></span>
+<span id="cb1-2"><a href="#cb1-2" tabindex="-1"></a><span class="at">  </span><span class="fu">db</span><span class="kw">:</span></span>
+<span id="cb1-3"><a href="#cb1-3" tabindex="-1"></a><span class="at">    </span><span class="fu">class</span><span class="kw">:</span><span class="at"> lgrExtra::AppenderDbi</span></span>
+<span id="cb1-4"><a href="#cb1-4" tabindex="-1"></a><span class="at">    </span><span class="fu">conn</span><span class="kw">:</span><span class="at"> </span><span class="kw">{</span><span class="at"> </span><span class="fu">ref</span><span class="kw">:</span><span class="at"> </span><span class="st">"mypkg::connect_log_db"</span><span class="at"> </span><span class="kw">}</span></span>
+<span id="cb1-5"><a href="#cb1-5" tabindex="-1"></a><span class="at">    </span><span class="fu">table</span><span class="kw">:</span><span class="at"> log</span></span>
+<span id="cb1-6"><a href="#cb1-6" tabindex="-1"></a></span>
+<span id="cb1-7"><a href="#cb1-7" tabindex="-1"></a><span class="fu">loggers</span><span class="kw">:</span></span>
+<span id="cb1-8"><a href="#cb1-8" tabindex="-1"></a><span class="at">  </span><span class="fu">root</span><span class="kw">:</span></span>
+<span id="cb1-9"><a href="#cb1-9" tabindex="-1"></a><span class="at">    </span><span class="fu">appenders</span><span class="kw">:</span><span class="at"> db</span></span></code></pre><p></p></div>
+<p>The function is called once, without arguments, when the Appender is created.
+It should return a new connection on each call, because the Appender closes the
+connection when it is removed, for example when another config is loaded. If the
+function returns a connection that is also used elsewhere, set
+<code>close_on_exit: false</code>.</p>
+<p><code>load_config()</code> creates all appenders of a config, also those that no logger
+uses. If the database cannot be reached, it fails and no logger is modified. Set
+<code>enabled: false</code> for the appender to prevent this. <code>lgr::validate_config()</code> does
+not connect to the database.</p>
+    </div>
+    <div class="section level2">
     <h2 id="see-also">See also<a class="anchor" aria-label="anchor" href="#see-also"></a></h2>
     <div class="dont-index"><p>Other Appenders:
 <code><a href="AppenderAWSCloudWatchLog.html">AppenderAWSCloudWatchLog</a></code>,
@@ -207,12 +233,23 @@ database table</p></dd>
 
 <div class="section">
 <h4 id="arguments">Arguments<a class="anchor" aria-label="anchor" href="#arguments"></a></h4>
-<p></p><div class="arguments"><dl><dt><code>conn, table</code></dt>
+<p></p><div class="arguments"><dl><dt><code>conn</code></dt>
+<dd><p>a <a href="https://dbi.r-dbi.org/reference/dbConnect.html" class="external-link">DBI connection</a>, or a <code>function</code> without
+arguments that returns one. See section <em>Config Files</em>.</p></dd>
+
+
+<dt><code>table</code></dt>
 <dd><p>see section <em>Fields</em></p></dd>
 
 
 <dt><code>threshold, flush_threshold, layout, buffer_size</code></dt>
 <dd><p>see <a href="https://s-fleck.github.io/lgr/reference/AppenderBuffer.html" class="external-link">lgr::AppenderBuffer</a></p></dd>
+
+
+<dt><code>close_on_exit</code></dt>
+<dd><p><code>TRUE</code> or <code>FALSE</code>. Close the database connection when
+the Appender is removed? Use <code>FALSE</code> if the connection is also used
+elsewhere.</p></dd>
 
 
 </dl><p></p></div>
@@ -277,7 +314,7 @@ database table</p></dd>
 <span class="r-msg co"><span class="r-pr">#&gt;</span> Loading required namespace: RSQLite</span>
 <span class="r-msg co"><span class="r-pr">#&gt;</span> creating 'log' with columns: level integer, timestamp TEXT, logger TEXT, caller TEXT, msg TEXT</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>   level           timestamp   logger caller  msg</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 1   400 2026-12-24 07:38:46 test/dbi   eval test</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 1   400 2026-12-24 08:25:55 test/dbi   eval test</span>
 </code></pre></div>
     </div>
   </main><aside class="col-md-3"><nav id="toc" aria-label="Table of contents"><h2>On this page</h2>

@@ -105,6 +105,16 @@ for details
       filters = NULL
     )
 
+#### Arguments
+
+- `subject_layout`:
+
+  A [lgr::Layout](https://s-fleck.github.io/lgr/reference/Layout.html),
+  or a format string for
+  [lgr::LayoutFormat](https://s-fleck.github.io/lgr/reference/LayoutFormat.html),
+  e.g. `"[myapp] %L: %m"`. The string is a format, not the name of a
+  layout in a config file.
+
 ------------------------------------------------------------------------
 
 ### Method [`flush()`](https://rdrr.io/r/base/connections.html)

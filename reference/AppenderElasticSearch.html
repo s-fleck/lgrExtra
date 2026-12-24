@@ -46,6 +46,28 @@ a production scenario</p>
 <a href="https://s-fleck.github.io/lgr/reference/Appender.html" class="external-link">lgr::Appender</a> and can be uses as an appender by a <a href="https://s-fleck.github.io/lgr/reference/Logger.html" class="external-link">lgr::Logger</a>.</p>
     </div>
     <div class="section level2">
+    <h2 id="config-files">Config Files<a class="anchor" aria-label="anchor" href="#config-files"></a></h2>
+
+
+
+<p>In config files for <code>lgr::load_config()</code> (requires lgr 0.6.0), <code>conn</code> is the
+name of a function that returns the connection:</p>
+<p></p><div class="sourceCode yaml"><pre><code><span id="cb1-1"><a href="#cb1-1" tabindex="-1"></a><span class="fu">appenders</span><span class="kw">:</span></span>
+<span id="cb1-2"><a href="#cb1-2" tabindex="-1"></a><span class="at">  </span><span class="fu">elastic</span><span class="kw">:</span></span>
+<span id="cb1-3"><a href="#cb1-3" tabindex="-1"></a><span class="at">    </span><span class="fu">class</span><span class="kw">:</span><span class="at"> lgrExtra::AppenderElasticSearch</span></span>
+<span id="cb1-4"><a href="#cb1-4" tabindex="-1"></a><span class="at">    </span><span class="fu">conn</span><span class="kw">:</span><span class="at"> </span><span class="kw">{</span><span class="at"> </span><span class="fu">ref</span><span class="kw">:</span><span class="at"> </span><span class="st">"mypkg::connect_elastic"</span><span class="at"> </span><span class="kw">}</span></span>
+<span id="cb1-5"><a href="#cb1-5" tabindex="-1"></a><span class="at">    </span><span class="fu">index</span><span class="kw">:</span><span class="at"> my-app-log</span></span>
+<span id="cb1-6"><a href="#cb1-6" tabindex="-1"></a></span>
+<span id="cb1-7"><a href="#cb1-7" tabindex="-1"></a><span class="fu">loggers</span><span class="kw">:</span></span>
+<span id="cb1-8"><a href="#cb1-8" tabindex="-1"></a><span class="at">  </span><span class="fu">root</span><span class="kw">:</span></span>
+<span id="cb1-9"><a href="#cb1-9" tabindex="-1"></a><span class="at">    </span><span class="fu">appenders</span><span class="kw">:</span><span class="at"> elastic</span></span></code></pre><p></p></div>
+<p>The function is called once, without arguments, when the Appender is created.</p>
+<p><code>load_config()</code> creates all appenders of a config, also those that no logger
+uses. If Elasticsearch cannot be reached, it fails and no logger is modified. Set
+<code>enabled: false</code> for the appender to prevent this. <code>lgr::validate_config()</code> does
+not connect to Elasticsearch.</p>
+    </div>
+    <div class="section level2">
     <h2 id="see-also">See also<a class="anchor" aria-label="anchor" href="#see-also"></a></h2>
     <div class="dont-index"><p>Other Appenders:
 <code><a href="AppenderAWSCloudWatchLog.html">AppenderAWSCloudWatchLog</a></code>,
@@ -131,7 +153,12 @@ by the logger. See <a href="https://www.elastic.co/docs/api/doc/elasticsearch/op
 
 <div class="section">
 <h4 id="arguments">Arguments<a class="anchor" aria-label="anchor" href="#arguments"></a></h4>
-<p></p><div class="arguments"><dl><dt><code>conn, index</code></dt>
+<p></p><div class="arguments"><dl><dt><code>conn</code></dt>
+<dd><p>an <a href="https://rfhb.github.io/elastic/reference/connect.html" class="external-link">ElasticSearch connection</a>, or a <code>function</code>
+without arguments that returns one. See section <em>Config Files</em>.</p></dd>
+
+
+<dt><code>index</code></dt>
 <dd><p>see section <em>Fields</em></p></dd>
 
 

@@ -45,6 +45,32 @@ first instantiated or when the first LogEvent would be written to that
 table. It is recommended to create the target table first using an
 `SQL CREATE TABLE` statement for more control and safety.
 
+## Config Files
+
+In config files for `lgr::load_config()` (requires lgr 0.6.0), `pool` is
+the name of a function that returns the pool:
+
+    appenders:
+      db:
+        class: lgrExtra::AppenderPool
+        pool: { ref: "mypkg::get_pool" }
+        table: log
+
+    loggers:
+      root:
+        appenders: db
+
+The function is called once, without arguments, when the Appender is
+created. It may return a pool that is also used elsewhere, because the
+Appender does not close it by default. If the function creates a pool
+that only this Appender uses, set `close_on_exit: true`, so that the
+pool is closed when the Appender is removed or cannot be created.
+
+`load_config()` creates all appenders of a config, also those that no
+logger uses. If the database cannot be reached, it fails and no logger
+is modified. Set `enabled: false` for the appender to prevent this.
+`lgr::validate_config()` does not connect to the database.
+
 ## See also
 
 Other Appenders:
@@ -140,7 +166,7 @@ Inherited methods
       pool,
       table,
       threshold = NA_integer_,
-      layout = select_dbi_layout(pool::poolCheckout(pool), table),
+      layout = select_pool_layout(pool, table),
       close_on_exit = FALSE,
       buffer_size = 0,
       flush_threshold = "error",
@@ -152,7 +178,13 @@ Inherited methods
 
 #### Arguments
 
-- `pool, table`:
+- `pool`:
+
+  a [pool](http://rstudio.github.io/pool/reference/dbPool.md), or a
+  `function` without arguments that returns one. See section *Config
+  Files*.
+
+- `table`:
 
   see section *Fields*
 
@@ -160,6 +192,11 @@ Inherited methods
 
   see
   [lgr::AppenderBuffer](https://s-fleck.github.io/lgr/reference/AppenderBuffer.html)
+
+- `close_on_exit`:
+
+  `TRUE` or `FALSE`. Close the pool when the Appender is removed? Only
+  use `TRUE` if the pool is not used elsewhere.
 
 ------------------------------------------------------------------------
 
@@ -219,5 +256,5 @@ if (requireNamespace("RSQLite") && requireNamespace("pool")){
 #> Loading required namespace: pool
 #> creating 'log' with columns: level integer, timestamp TEXT, logger TEXT, caller TEXT, msg TEXT
 #>   level           timestamp    logger caller  msg
-#> 1   400 2026-12-24 07:38:48 test/pool   eval test
+#> 1   400 2026-12-24 08:25:58 test/pool   eval test
 ```

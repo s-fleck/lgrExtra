@@ -142,9 +142,11 @@ Inherited methods
 
 - `subject_layout`:
 
-  A
-  [lgr::LayoutFormat](https://s-fleck.github.io/lgr/reference/LayoutFormat.html)
-  object.
+  A [lgr::Layout](https://s-fleck.github.io/lgr/reference/Layout.html),
+  or a format string for
+  [lgr::LayoutFormat](https://s-fleck.github.io/lgr/reference/LayoutFormat.html),
+  e.g. `"[myapp] %L: %m"`. The string is a format, not the name of a
+  layout in a config file.
 
 - `recipients, email, channel, devices, apikey`:
 

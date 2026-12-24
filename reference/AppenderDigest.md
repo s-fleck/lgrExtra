@@ -83,6 +83,18 @@ Inherited methods
 
 ### Method `set_subject_layout()`
 
+Set the layout for the subject
+
 #### Usage
 
     AppenderDigest$set_subject_layout(layout)
+
+#### Arguments
+
+- `layout`:
+
+  a [lgr::Layout](https://s-fleck.github.io/lgr/reference/Layout.html),
+  or a `character` scalar `x` as a shortcut for
+  `LayoutFormat$new(fmt = x)`. In config files, only a string is
+  possible, e.g. `subject_layout: "[myapp] %L: %m"`. The string is a
+  format, not the name of an entry of the section `layouts`.

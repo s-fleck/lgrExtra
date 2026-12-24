@@ -60,6 +60,32 @@ settings based on `conn` and - if it exists in the database already -
 `table`. If `table` does not exist in the database and you start
 logging, a new table will be created with the `col_types` from `layout`.
 
+## Config Files
+
+In config files for `lgr::load_config()` (requires lgr 0.6.0), `conn` is
+the name of a function that returns the connection:
+
+    appenders:
+      db:
+        class: lgrExtra::AppenderDbi
+        conn: { ref: "mypkg::connect_log_db" }
+        table: log
+
+    loggers:
+      root:
+        appenders: db
+
+The function is called once, without arguments, when the Appender is
+created. It should return a new connection on each call, because the
+Appender closes the connection when it is removed, for example when
+another config is loaded. If the function returns a connection that is
+also used elsewhere, set `close_on_exit: false`.
+
+`load_config()` creates all appenders of a config, also those that no
+logger uses. If the database cannot be reached, it fails and no logger
+is modified. Set `enabled: false` for the appender to prevent this.
+`lgr::validate_config()` does not connect to the database.
+
 ## See also
 
 Other Appenders:
@@ -170,7 +196,13 @@ Inherited methods
 
 #### Arguments
 
-- `conn, table`:
+- `conn`:
+
+  a [DBI connection](https://dbi.r-dbi.org/reference/dbConnect.html), or
+  a `function` without arguments that returns one. See section *Config
+  Files*.
+
+- `table`:
 
   see section *Fields*
 
@@ -178,6 +210,11 @@ Inherited methods
 
   see
   [lgr::AppenderBuffer](https://s-fleck.github.io/lgr/reference/AppenderBuffer.html)
+
+- `close_on_exit`:
+
+  `TRUE` or `FALSE`. Close the database connection when the Appender is
+  removed? Use `FALSE` if the connection is also used elsewhere.
 
 ------------------------------------------------------------------------
 
@@ -231,5 +268,5 @@ if (requireNamespace("RSQLite")){
 #> Loading required namespace: RSQLite
 #> creating 'log' with columns: level integer, timestamp TEXT, logger TEXT, caller TEXT, msg TEXT
 #>   level           timestamp   logger caller  msg
-#> 1   400 2026-12-24 07:38:46 test/dbi   eval test
+#> 1   400 2026-12-24 08:25:55 test/dbi   eval test
 ```

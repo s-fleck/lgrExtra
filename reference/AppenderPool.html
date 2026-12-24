@@ -90,6 +90,32 @@ It is recommended to create the target table first using an <code>SQL CREATE TAB
 statement for more control and safety.</p>
     </div>
     <div class="section level2">
+    <h2 id="config-files">Config Files<a class="anchor" aria-label="anchor" href="#config-files"></a></h2>
+
+
+
+<p>In config files for <code>lgr::load_config()</code> (requires lgr 0.6.0), <code>pool</code> is the
+name of a function that returns the pool:</p>
+<p></p><div class="sourceCode yaml"><pre><code><span id="cb1-1"><a href="#cb1-1" tabindex="-1"></a><span class="fu">appenders</span><span class="kw">:</span></span>
+<span id="cb1-2"><a href="#cb1-2" tabindex="-1"></a><span class="at">  </span><span class="fu">db</span><span class="kw">:</span></span>
+<span id="cb1-3"><a href="#cb1-3" tabindex="-1"></a><span class="at">    </span><span class="fu">class</span><span class="kw">:</span><span class="at"> lgrExtra::AppenderPool</span></span>
+<span id="cb1-4"><a href="#cb1-4" tabindex="-1"></a><span class="at">    </span><span class="fu">pool</span><span class="kw">:</span><span class="at"> </span><span class="kw">{</span><span class="at"> </span><span class="fu">ref</span><span class="kw">:</span><span class="at"> </span><span class="st">"mypkg::get_pool"</span><span class="at"> </span><span class="kw">}</span></span>
+<span id="cb1-5"><a href="#cb1-5" tabindex="-1"></a><span class="at">    </span><span class="fu">table</span><span class="kw">:</span><span class="at"> log</span></span>
+<span id="cb1-6"><a href="#cb1-6" tabindex="-1"></a></span>
+<span id="cb1-7"><a href="#cb1-7" tabindex="-1"></a><span class="fu">loggers</span><span class="kw">:</span></span>
+<span id="cb1-8"><a href="#cb1-8" tabindex="-1"></a><span class="at">  </span><span class="fu">root</span><span class="kw">:</span></span>
+<span id="cb1-9"><a href="#cb1-9" tabindex="-1"></a><span class="at">    </span><span class="fu">appenders</span><span class="kw">:</span><span class="at"> db</span></span></code></pre><p></p></div>
+<p>The function is called once, without arguments, when the Appender is created. It
+may return a pool that is also used elsewhere, because the Appender does not
+close it by default. If the function creates a pool that only this Appender uses,
+set <code>close_on_exit: true</code>, so that the pool is closed when the Appender is
+removed or cannot be created.</p>
+<p><code>load_config()</code> creates all appenders of a config, also those that no logger
+uses. If the database cannot be reached, it fails and no logger is modified. Set
+<code>enabled: false</code> for the appender to prevent this. <code>lgr::validate_config()</code> does
+not connect to the database.</p>
+    </div>
+    <div class="section level2">
     <h2 id="see-also">See also<a class="anchor" aria-label="anchor" href="#see-also"></a></h2>
     <div class="dont-index"><p>Other Appenders:
 <code><a href="AppenderAWSCloudWatchLog.html">AppenderAWSCloudWatchLog</a></code>,
@@ -171,7 +197,7 @@ database table</p></dd>
 <span>  <span class="va">pool</span>,</span>
 <span>  <span class="va">table</span>,</span>
 <span>  threshold <span class="op">=</span> <span class="cn">NA_integer_</span>,</span>
-<span>  layout <span class="op">=</span> <span class="fu"><a href="../reference/select_dbi_layout.html">select_dbi_layout</a></span><span class="op">(</span><span class="fu">pool</span><span class="fu">::</span><span class="fu"><a href="http://rstudio.github.io/pool/reference/poolCheckout.html" class="external-link">poolCheckout</a></span><span class="op">(</span><span class="va">pool</span><span class="op">)</span>, <span class="va">table</span><span class="op">)</span>,</span>
+<span>  layout <span class="op">=</span> <span class="fu">select_pool_layout</span><span class="op">(</span><span class="va">pool</span>, <span class="va">table</span><span class="op">)</span>,</span>
 <span>  close_on_exit <span class="op">=</span> <span class="cn">FALSE</span>,</span>
 <span>  buffer_size <span class="op">=</span> <span class="fl">0</span>,</span>
 <span>  flush_threshold <span class="op">=</span> <span class="st">"error"</span>,</span>
@@ -184,12 +210,22 @@ database table</p></dd>
 
 <div class="section">
 <h4 id="arguments">Arguments<a class="anchor" aria-label="anchor" href="#arguments"></a></h4>
-<p></p><div class="arguments"><dl><dt><code>pool, table</code></dt>
+<p></p><div class="arguments"><dl><dt><code>pool</code></dt>
+<dd><p>a <a href="http://rstudio.github.io/pool/reference/dbPool.html" class="external-link">pool</a>, or a <code>function</code> without arguments that
+returns one. See section <em>Config Files</em>.</p></dd>
+
+
+<dt><code>table</code></dt>
 <dd><p>see section <em>Fields</em></p></dd>
 
 
 <dt><code>threshold, flush_threshold, layout, buffer_size</code></dt>
 <dd><p>see <a href="https://s-fleck.github.io/lgr/reference/AppenderBuffer.html" class="external-link">lgr::AppenderBuffer</a></p></dd>
+
+
+<dt><code>close_on_exit</code></dt>
+<dd><p><code>TRUE</code> or <code>FALSE</code>. Close the pool when the Appender is
+removed? Only use <code>TRUE</code> if the pool is not used elsewhere.</p></dd>
 
 
 </dl><p></p></div>
@@ -260,7 +296,7 @@ database table</p></dd>
 <span class="r-msg co"><span class="r-pr">#&gt;</span> Loading required namespace: pool</span>
 <span class="r-msg co"><span class="r-pr">#&gt;</span> creating 'log' with columns: level integer, timestamp TEXT, logger TEXT, caller TEXT, msg TEXT</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>   level           timestamp    logger caller  msg</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 1   400 2026-12-24 07:38:48 test/pool   eval test</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 1   400 2026-12-24 08:25:58 test/pool   eval test</span>
 </code></pre></div>
     </div>
   </main><aside class="col-md-3"><nav id="toc" aria-label="Table of contents"><h2>On this page</h2>

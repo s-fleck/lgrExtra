@@ -77,6 +77,49 @@ an <a href="https://r6.r-lib.org/reference/R6Class.html" class="external-link">R
 defaults for <code>$format_table_name</code>, <code>$format_colnames</code> and <code>$format_data</code>.</p>
     </div>
     <div class="section level2">
+    <h2 id="storing-custom-fields-as-json">Storing Custom Fields as JSON<a class="anchor" aria-label="anchor" href="#storing-custom-fields-as-json"></a></h2>
+
+
+
+<p><code>serialized_cols</code> defines text columns that store several fields of an event as
+JSON. It is either</p><ul><li><p>the name of one column, e.g. <code>"fields"</code>, as a shortcut for
+<code>list(fields = SerializerJson$new())</code>, or</p></li>
+<li><p>a named <code>list</code> of <a href="Serializer.html">Serializer</a> objects. The names are the names of the
+columns. Custom serializers must inherit from <a href="Serializer.html">Serializer</a>.</p></li>
+</ul><p>With the shortcut, the column receives <code>rawMsg</code> and all atomic custom fields of
+the event, also those that have a column of their own, but no <code>list</code> values. The
+column must exist in the database table, or be part of <code>col_types</code> if the table is
+created by the appender.</p>
+<p><code>LayoutPostgres</code>, <code>LayoutMySql</code>, <code>LayoutRjdbc</code> and <code>LayoutRjdbcDb2</code> do not have
+the argument <code>serialized_cols</code>.</p>
+    </div>
+    <div class="section level2">
+    <h2 id="config-files">Config Files<a class="anchor" aria-label="anchor" href="#config-files"></a></h2>
+
+
+
+<p>In config files for <code>lgr::load_config()</code> (requires lgr 0.6.0), <code>col_types</code> is a
+mapping and <code>serialized_cols</code> the name of one column:</p>
+<p></p><div class="sourceCode yaml"><pre><code><span id="cb1-1"><a href="#cb1-1" tabindex="-1"></a><span class="fu">appenders</span><span class="kw">:</span></span>
+<span id="cb1-2"><a href="#cb1-2" tabindex="-1"></a><span class="at">  </span><span class="fu">db</span><span class="kw">:</span></span>
+<span id="cb1-3"><a href="#cb1-3" tabindex="-1"></a><span class="at">    </span><span class="fu">class</span><span class="kw">:</span><span class="at"> lgrExtra::AppenderDbi</span></span>
+<span id="cb1-4"><a href="#cb1-4" tabindex="-1"></a><span class="at">    </span><span class="fu">conn</span><span class="kw">:</span><span class="at"> </span><span class="kw">{</span><span class="at"> </span><span class="fu">ref</span><span class="kw">:</span><span class="at"> </span><span class="st">"mypkg::connect_log_db"</span><span class="at"> </span><span class="kw">}</span></span>
+<span id="cb1-5"><a href="#cb1-5" tabindex="-1"></a><span class="at">    </span><span class="fu">table</span><span class="kw">:</span><span class="at"> log</span></span>
+<span id="cb1-6"><a href="#cb1-6" tabindex="-1"></a><span class="at">    </span><span class="fu">layout</span><span class="kw">:</span></span>
+<span id="cb1-7"><a href="#cb1-7" tabindex="-1"></a><span class="at">      </span><span class="fu">class</span><span class="kw">:</span><span class="at"> lgrExtra::LayoutSqlite</span></span>
+<span id="cb1-8"><a href="#cb1-8" tabindex="-1"></a><span class="at">      </span><span class="fu">col_types</span><span class="kw">:</span></span>
+<span id="cb1-9"><a href="#cb1-9" tabindex="-1"></a><span class="at">        </span><span class="fu">level</span><span class="kw">:</span><span class="at"> integer</span></span>
+<span id="cb1-10"><a href="#cb1-10" tabindex="-1"></a><span class="at">        </span><span class="fu">timestamp</span><span class="kw">:</span><span class="at"> TEXT</span></span>
+<span id="cb1-11"><a href="#cb1-11" tabindex="-1"></a><span class="at">        </span><span class="fu">logger</span><span class="kw">:</span><span class="at"> TEXT</span></span>
+<span id="cb1-12"><a href="#cb1-12" tabindex="-1"></a><span class="at">        </span><span class="fu">msg</span><span class="kw">:</span><span class="at"> TEXT</span></span>
+<span id="cb1-13"><a href="#cb1-13" tabindex="-1"></a><span class="at">        </span><span class="fu">fields</span><span class="kw">:</span><span class="at"> TEXT</span></span>
+<span id="cb1-14"><a href="#cb1-14" tabindex="-1"></a><span class="at">      </span><span class="fu">serialized_cols</span><span class="kw">:</span><span class="at"> fields</span></span>
+<span id="cb1-15"><a href="#cb1-15" tabindex="-1"></a></span>
+<span id="cb1-16"><a href="#cb1-16" tabindex="-1"></a><span class="fu">loggers</span><span class="kw">:</span></span>
+<span id="cb1-17"><a href="#cb1-17" tabindex="-1"></a><span class="at">  </span><span class="fu">root</span><span class="kw">:</span></span>
+<span id="cb1-18"><a href="#cb1-18" tabindex="-1"></a><span class="at">    </span><span class="fu">appenders</span><span class="kw">:</span><span class="at"> db</span></span></code></pre><p></p></div>
+    </div>
+    <div class="section level2">
     <h2 id="see-also">See also<a class="anchor" aria-label="anchor" href="#see-also"></a></h2>
     <div class="dont-index"><p><code><a href="select_dbi_layout.html">select_dbi_layout()</a></code>, <a href="https://dbi.r-dbi.org/reference/DBI-package.html" class="external-link">DBI::DBI</a>,</p>
 <p>Other Layout:
@@ -109,11 +152,6 @@ inserting into the database. The function will be applied to the whole
 data frame.</p></dd>
 
 
-<dt><code>names</code></dt>
-<dd><p>of the columns that contain data that has been serialized
-to JSON strings</p></dd>
-
-
 </dl><p></p></div>
     </div>
     <div class="section level2">
@@ -126,9 +164,9 @@ the Appender. If the target database table already exists, <code>col_types</code
 is not used.</p></dd>
 
 
-<dt><code>names</code></dt>
-<dd><p>of the columns that contain data that has been serialized
-to JSON strings</p></dd>
+<dt><code>serialized_cols</code></dt>
+<dd><p>a named <code>list</code> of <a href="Serializer.html">Serializer</a> objects. The names are
+the columns that contain data that has been serialized to JSON strings</p></dd>
 
 
 <dt><code>col_names</code></dt>
@@ -179,21 +217,37 @@ to JSON strings</p></dd>
 
 </div><p></p><hr><a id="method-LayoutDbi-set_col_types"></a><div class="section">
 <h3 id="method-set-col-types-">Method <code>set_col_types()</code><a class="anchor" aria-label="anchor" href="#method-set-col-types-"></a></h3>
-
-<div class="section">
+<p>Set the column types</p><div class="section">
 <h4 id="usage-1">Usage<a class="anchor" aria-label="anchor" href="#usage-1"></a></h4>
 <p></p><div class="r"><div class="sourceCode"><pre><code><span><span class="va">LayoutDbi</span><span class="op">$</span><span class="fu">set_col_types</span><span class="op">(</span><span class="va">x</span><span class="op">)</span></span></code></pre></div><p></p></div>
 </div>
 
+<div class="section">
+<h4 id="arguments">Arguments<a class="anchor" aria-label="anchor" href="#arguments"></a></h4>
+<p></p><div class="arguments"><dl><dt><code>x</code></dt>
+<dd><p>a named <code>character</code> vector, a named <code>list</code> of <code>character</code> scalars,
+or <code>NULL</code></p></dd>
+
+
+</dl><p></p></div>
+</div>
 
 </div><p></p><hr><a id="method-LayoutDbi-set_serialized_cols"></a><div class="section">
 <h3 id="method-set-serialized-cols-">Method <code>set_serialized_cols()</code><a class="anchor" aria-label="anchor" href="#method-set-serialized-cols-"></a></h3>
-
-<div class="section">
+<p>Set the columns that store several fields as JSON</p><div class="section">
 <h4 id="usage-2">Usage<a class="anchor" aria-label="anchor" href="#usage-2"></a></h4>
 <p></p><div class="r"><div class="sourceCode"><pre><code><span><span class="va">LayoutDbi</span><span class="op">$</span><span class="fu">set_serialized_cols</span><span class="op">(</span><span class="va">x</span><span class="op">)</span></span></code></pre></div><p></p></div>
 </div>
 
+<div class="section">
+<h4 id="arguments-1">Arguments<a class="anchor" aria-label="anchor" href="#arguments-1"></a></h4>
+<p></p><div class="arguments"><dl><dt><code>x</code></dt>
+<dd><p>the name of one column, a named <code>list</code> of <a href="Serializer.html">Serializer</a> objects, or
+<code>NULL</code>. See section <em>Storing Custom Fields as JSON</em>.</p></dd>
+
+
+</dl><p></p></div>
+</div>
 
 </div><p></p><hr><a id="method-LayoutDbi-sql_create_table"></a><div class="section">
 <h3 id="method-sql-create-table-">Method <code>sql_create_table()</code><a class="anchor" aria-label="anchor" href="#method-sql-create-table-"></a></h3>
@@ -221,7 +275,7 @@ to JSON strings</p></dd>
 </div>
 
 <div class="section">
-<h4 id="arguments">Arguments<a class="anchor" aria-label="anchor" href="#arguments"></a></h4>
+<h4 id="arguments-2">Arguments<a class="anchor" aria-label="anchor" href="#arguments-2"></a></h4>
 <p></p><div class="arguments"><dl><dt><code>deep</code></dt>
 <dd><p>Whether to make a deep clone.</p></dd>
 

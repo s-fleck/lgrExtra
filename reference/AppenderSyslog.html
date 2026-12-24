@@ -63,23 +63,13 @@ the <span class="pkg">rsyslog</span> package.</p>
     <p><code><a href="https://s-fleck.github.io/lgr/reference/Filterable.html" class="external-link">lgr::Filterable</a></code> -&gt; <code><a href="https://s-fleck.github.io/lgr/reference/Appender.html" class="external-link">lgr::Appender</a></code> -&gt; <code>AppenderSyslog</code></p>
     </div>
     <div class="section level2">
-    <h2 id="public-fields">Public fields<a class="anchor" aria-label="anchor" href="#public-fields"></a></h2>
-    <p></p><div class="r6-fields"><dl><dt><code>syslog_levels.</code></dt>
-<dd><p>Either a named <code>character</code> vector or a <code>function</code>
-mapping lgr <a href="https://s-fleck.github.io/lgr/reference/get_log_levels.html" class="external-link">lgr::log_levels</a> to rsyslog log levels. See
-<code>$set_syslog_levels()</code>.</p></dd>
-
-
-</dl><p></p></div>
-    </div>
-    <div class="section level2">
     <h2 id="active-bindings">Active bindings<a class="anchor" aria-label="anchor" href="#active-bindings"></a></h2>
     <p></p><div class="r6-active-bindings"><dl><dt><code>identifier</code></dt>
 <dd><p><code>character</code> scalar. A string identifying the process;
 if <code>NULL</code> defaults to the logger name</p></dd>
 
 
-<dt><code>syslog_levels.</code></dt>
+<dt><code>syslog_levels</code></dt>
 <dd><p>Either a named <code>character</code> vector or a <code>function</code>
 mapping lgr <a href="https://s-fleck.github.io/lgr/reference/get_log_levels.html" class="external-link">lgr::log_levels</a> to rsyslog log levels. See
 <code>$set_syslog_levels()</code>.</p></dd>
@@ -141,6 +131,9 @@ mapping lgr <a href="https://s-fleck.github.io/lgr/reference/get_log_levels.html
 <p></p><div class="arguments"><dl><dt><code>x</code></dt>
 <dd><ul><li><p>a named <code>character</code> vector mapping whose names are log
 levels as understood by <code><a href="https://rdrr.io/pkg/rsyslog/man/syslog.html" class="external-link">rsyslog::syslog()</a></code> and whose values are <a href="https://s-fleck.github.io/lgr/reference/get_log_levels.html" class="external-link">lgr log levels</a> (either <code>character</code> or <code>numeric</code>)</p></li>
+<li><p>a named <code>list</code>, which is how mappings in config files are read. An
+element may contain several lgr log levels, e.g.
+<code>syslog_levels: { ERR: [fatal, error], INFO: info, DEBUG: [debug, trace] }</code></p></li>
 <li><p>a <code>function</code> that takes a vector of lgr log levels as input and
 returns a <code>character</code> vector of log levels for <code><a href="https://rdrr.io/pkg/rsyslog/man/syslog.html" class="external-link">rsyslog::syslog()</a></code>.</p></li>
 </ul></dd>
@@ -171,7 +164,7 @@ returns a <code>character</code> vector of log levels for <code><a href="https:/
 <span class="r-in"><span></span></span>
 <span class="r-in"><span>  <span class="fu"><a href="https://rdrr.io/r/base/invisible.html" class="external-link">invisible</a></span><span class="op">(</span><span class="va">lg</span><span class="op">$</span><span class="fu">config</span><span class="op">(</span><span class="cn">NULL</span><span class="op">)</span><span class="op">)</span>  <span class="co"># cleanup</span></span></span>
 <span class="r-in"><span><span class="op">}</span></span></span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> INFO  [07:38:49.122] A test message</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> INFO  [08:25:59.865] A test message</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> [1] 0</span>
 </code></pre></div>
     </div>

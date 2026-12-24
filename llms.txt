@@ -44,6 +44,66 @@ or the current development version directly from github
 remotes::install_github("s-fleck/lgrExtra")
 ```
 
+## Config files
+
+With lgr 0.6.0 or later, all appenders can be used in config files for
+`lgr::load_config()`. Connections to databases and Elasticsearch are
+created by an R function that the config refers to by name, so that
+drivers and credentials stay in R code.
+
+``` yaml
+appenders:
+  database:
+    class: lgrExtra::AppenderDbi
+    conn: { ref: "mypkg::connect_log_db" }  # function() DBI::dbConnect(...)
+    table: log
+
+  mail:
+    class: lgrExtra::AppenderSendmail
+    to: admin@example.com
+    from: myapp@example.com
+    control: { smtpServer: mail.example.com }
+    subject_layout: "[myapp] %L: %m"
+
+  dynatrace:
+    class: lgrExtra::AppenderDynatrace
+    url: https://example.com/api/v2/logs/ingest
+    api_key: ${DYNATRACE_API_KEY}
+
+loggers:
+  root:
+    threshold: info
+    appenders: [database, mail, dynatrace]
+```
+
+`AppenderDynatrace` uses `DynatraceLayout` by default. To customise it,
+use `LayoutJson` with the same functions:
+
+``` yaml
+appenders:
+  dynatrace:
+    class: lgrExtra::AppenderDynatrace
+    url: https://example.com/api/v2/logs/ingest
+    api_key: ${DYNATRACE_API_KEY}
+    layout:
+      class: LayoutJson
+      transform_event: { ref: "lgrExtra::transform_event_dynatrace" }
+      timestamp_fmt: { ref: "lgrExtra::as_unix_epoch_ms" }
+      transform_event_names:
+        content: msg
+        loglevel: level
+        log.logger: logger
+        code.function: caller
+        log.record.template: rawMsg
+
+loggers:
+  root:
+    appenders: dynatrace
+```
+
+See the help pages of the appenders for details, and `?lgr::config` for
+the format.
+
 # Package index
 
 ## Appenders

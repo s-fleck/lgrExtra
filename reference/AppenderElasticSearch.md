@@ -11,6 +11,29 @@ The `$new()` method returns an
 and can be uses as an appender by a
 [lgr::Logger](https://s-fleck.github.io/lgr/reference/Logger.html).
 
+## Config Files
+
+In config files for `lgr::load_config()` (requires lgr 0.6.0), `conn` is
+the name of a function that returns the connection:
+
+    appenders:
+      elastic:
+        class: lgrExtra::AppenderElasticSearch
+        conn: { ref: "mypkg::connect_elastic" }
+        index: my-app-log
+
+    loggers:
+      root:
+        appenders: elastic
+
+The function is called once, without arguments, when the Appender is
+created.
+
+`load_config()` creates all appenders of a config, also those that no
+logger uses. If Elasticsearch cannot be reached, it fails and no logger
+is modified. Set `enabled: false` for the appender to prevent this.
+`lgr::validate_config()` does not connect to Elasticsearch.
+
 ## See also
 
 Other Appenders:
@@ -109,7 +132,14 @@ Inherited methods
 
 #### Arguments
 
-- `conn, index`:
+- `conn`:
+
+  an [ElasticSearch
+  connection](https://rfhb.github.io/elastic/reference/connect.html), or
+  a `function` without arguments that returns one. See section *Config
+  Files*.
+
+- `index`:
 
   see section *Fields*
 

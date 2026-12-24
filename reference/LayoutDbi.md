@@ -52,6 +52,52 @@ create an [R6::R6](https://r6.r-lib.org/reference/R6Class.html) class
 that inherits from `LayoutDbi` and choosing different defaults for
 `$format_table_name`, `$format_colnames` and `$format_data`.
 
+## Storing Custom Fields as JSON
+
+`serialized_cols` defines text columns that store several fields of an
+event as JSON. It is either
+
+- the name of one column, e.g. `"fields"`, as a shortcut for
+  `list(fields = SerializerJson$new())`, or
+
+- a named `list` of
+  [Serializer](https://s-fleck.github.io/lgrExtra/reference/Serializer.md)
+  objects. The names are the names of the columns. Custom serializers
+  must inherit from
+  [Serializer](https://s-fleck.github.io/lgrExtra/reference/Serializer.md).
+
+With the shortcut, the column receives `rawMsg` and all atomic custom
+fields of the event, also those that have a column of their own, but no
+`list` values. The column must exist in the database table, or be part
+of `col_types` if the table is created by the appender.
+
+`LayoutPostgres`, `LayoutMySql`, `LayoutRjdbc` and `LayoutRjdbcDb2` do
+not have the argument `serialized_cols`.
+
+## Config Files
+
+In config files for `lgr::load_config()` (requires lgr 0.6.0),
+`col_types` is a mapping and `serialized_cols` the name of one column:
+
+    appenders:
+      db:
+        class: lgrExtra::AppenderDbi
+        conn: { ref: "mypkg::connect_log_db" }
+        table: log
+        layout:
+          class: lgrExtra::LayoutSqlite
+          col_types:
+            level: integer
+            timestamp: TEXT
+            logger: TEXT
+            msg: TEXT
+            fields: TEXT
+          serialized_cols: fields
+
+    loggers:
+      root:
+        appenders: db
+
 ## See also
 
 [`select_dbi_layout()`](https://s-fleck.github.io/lgrExtra/reference/select_dbi_layout.md),
@@ -88,11 +134,6 @@ Other Layout:
   a `function` to format the data before inserting into the database.
   The function will be applied to the whole data frame.
 
-- `names`:
-
-  of the columns that contain data that has been serialized to JSON
-  strings
-
 ## Active bindings
 
 - `col_types`:
@@ -104,10 +145,12 @@ Other Layout:
   of the Appender. If the target database table already exists,
   `col_types` is not used.
 
-- `names`:
+- `serialized_cols`:
 
-  of the columns that contain data that has been serialized to JSON
-  strings
+  a named `list` of
+  [Serializer](https://s-fleck.github.io/lgrExtra/reference/Serializer.md)
+  objects. The names are the columns that contain data that has been
+  serialized to JSON strings
 
 - `col_names`:
 
@@ -162,17 +205,36 @@ Inherited methods
 
 ### Method `set_col_types()`
 
+Set the column types
+
 #### Usage
 
     LayoutDbi$set_col_types(x)
+
+#### Arguments
+
+- `x`:
+
+  a named `character` vector, a named `list` of `character` scalars, or
+  `NULL`
 
 ------------------------------------------------------------------------
 
 ### Method `set_serialized_cols()`
 
+Set the columns that store several fields as JSON
+
 #### Usage
 
     LayoutDbi$set_serialized_cols(x)
+
+#### Arguments
+
+- `x`:
+
+  the name of one column, a named `list` of
+  [Serializer](https://s-fleck.github.io/lgrExtra/reference/Serializer.md)
+  objects, or `NULL`. See section *Storing Custom Fields as JSON*.
 
 ------------------------------------------------------------------------
 

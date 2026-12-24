@@ -33,14 +33,6 @@ Other Appenders:
 [`lgr::Appender`](https://s-fleck.github.io/lgr/reference/Appender.html)
 -\> `AppenderSyslog`
 
-## Public fields
-
-- `syslog_levels.`:
-
-  Either a named `character` vector or a `function` mapping lgr
-  [lgr::log_levels](https://s-fleck.github.io/lgr/reference/get_log_levels.html)
-  to rsyslog log levels. See `$set_syslog_levels()`.
-
 ## Active bindings
 
 - `identifier`:
@@ -48,7 +40,7 @@ Other Appenders:
   `character` scalar. A string identifying the process; if `NULL`
   defaults to the logger name
 
-- `syslog_levels.`:
+- `syslog_levels`:
 
   Either a named `character` vector or a `function` mapping lgr
   [lgr::log_levels](https://s-fleck.github.io/lgr/reference/get_log_levels.html)
@@ -120,6 +112,10 @@ Define conversion between lgr and syslog log levels
     levels](https://s-fleck.github.io/lgr/reference/get_log_levels.html)
     (either `character` or `numeric`)
 
+  - a named `list`, which is how mappings in config files are read. An
+    element may contain several lgr log levels, e.g.
+    `syslog_levels: { ERR: [fatal, error], INFO: info, DEBUG: [debug, trace] }`
+
   - a `function` that takes a vector of lgr log levels as input and
     returns a `character` vector of log levels for
     [`rsyslog::syslog()`](https://rdrr.io/pkg/rsyslog/man/syslog.html).
@@ -145,6 +141,6 @@ if (requireNamespace("rsyslog", quietly = TRUE) && Sys.info()[["sysname"]] == "L
 
   invisible(lg$config(NULL))  # cleanup
 }
-#> INFO  [07:38:49.122] A test message
+#> INFO  [08:25:59.865] A test message
 #> [1] 0
 ```
