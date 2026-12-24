@@ -11,6 +11,31 @@ The \verb{$new()} method returns an \link[R6:R6Class]{R6::R6} that inherits from
 \strong{NOTE}: \strong{Maturing}; not yet fully documented but well tested in
 a production scenario
 }
+\section{Config Files}{
+
+
+In config files for \code{lgr::load_config()} (requires lgr 0.6.0), \code{conn} is the
+name of a function that returns the connection:
+
+\if{html}{\out{<div class="sourceCode yaml">}}\preformatted{appenders:
+  elastic:
+    class: lgrExtra::AppenderElasticSearch
+    conn: \{ ref: "mypkg::connect_elastic" \}
+    index: my-app-log
+
+loggers:
+  root:
+    appenders: elastic
+}\if{html}{\out{</div>}}
+
+The function is called once, without arguments, when the Appender is created.
+
+\code{load_config()} creates all appenders of a config, also those that no logger
+uses. If Elasticsearch cannot be reached, it fails and no logger is modified. Set
+\code{enabled: false} for the appender to prevent this. \code{lgr::validate_config()} does
+not connect to Elasticsearch.
+}
+
 \seealso{
 Other Appenders: 
 \code{\link{AppenderAWSCloudWatchLog}},
@@ -100,7 +125,10 @@ by the logger. See \url{https://www.elastic.co/docs/api/doc/elasticsearch/operat
 \subsection{Arguments}{
 \if{html}{\out{<div class="arguments">}}
 \describe{
-\item{\code{conn, index}}{see section \emph{Fields}}
+\item{\code{conn}}{an \link[elastic:connect]{ElasticSearch connection}, or a \code{function}
+without arguments that returns one. See section \emph{Config Files}.}
+
+\item{\code{index}}{see section \emph{Fields}}
 
 \item{\code{threshold, flush_threshold, layout, buffer_size}}{see \link[lgr:AppenderBuffer]{lgr::AppenderBuffer}
 A data \code{data.frame}. content of index}

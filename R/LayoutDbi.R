@@ -4,10 +4,12 @@
 
 #' Format log events for output to databases
 #'
+#' @description
 #' LayoutDbi can contain `col_types` that [AppenderDbi] can use to create new
 #' database tables; however, it is safer and more flexible to set up the log
 #' table up manually with an `SQL CREATE TABLE` statement instead.
 #'
+#' @details
 #' The LayoutDbi parameters `fmt`, `timestamp_fmt`, `colors` and `pad_levels`
 #' are only applied for for console output via the `$show()` method and do not
 #' influence database inserts in any way. The inserts are pre-processed by
@@ -35,6 +37,52 @@
 #' For creating custom DB-specific layouts it should usually be enough to create
 #' an [R6::R6] class that inherits from `LayoutDbi` and choosing different
 #' defaults for `$format_table_name`, `$format_colnames` and `$format_data`.
+#'
+#'
+#' @section Storing Custom Fields as JSON:
+#'
+#' `serialized_cols` defines text columns that store several fields of an event as
+#' JSON. It is either
+#'
+#'   * the name of one column, e.g. `"fields"`, as a shortcut for
+#'     `list(fields = SerializerJson$new())`, or
+#'   * a named `list` of [Serializer] objects. The names are the names of the
+#'     columns. Custom serializers must inherit from [Serializer].
+#'
+#' With the shortcut, the column receives `rawMsg` and all atomic custom fields of
+#' the event, also those that have a column of their own, but no `list` values. The
+#' column must exist in the database table, or be part of `col_types` if the table is
+#' created by the appender.
+#'
+#' `LayoutPostgres`, `LayoutMySql`, `LayoutRjdbc` and `LayoutRjdbcDb2` do not have
+#' the argument `serialized_cols`.
+#'
+#'
+#' @section Config Files:
+#'
+#' In config files for `lgr::load_config()` (requires lgr 0.6.0), `col_types` is a
+#' mapping and `serialized_cols` the name of one column:
+#'
+#' ```yaml
+#' appenders:
+#'   db:
+#'     class: lgrExtra::AppenderDbi
+#'     conn: { ref: "mypkg::connect_log_db" }
+#'     table: log
+#'     layout:
+#'       class: lgrExtra::LayoutSqlite
+#'       col_types:
+#'         level: integer
+#'         timestamp: TEXT
+#'         logger: TEXT
+#'         msg: TEXT
+#'         fields: TEXT
+#'       serialized_cols: fields
+#'
+#' loggers:
+#'   root:
+#'     appenders: db
+#' ```
 #'
 #'
 #' @name LayoutDbi
@@ -103,7 +151,18 @@ LayoutDbi <- R6::R6Class(
     format_data       = NULL,
 
 
+    #' @description Set the column types
+    #' @param x a named `character` vector, a named `list` of `character` scalars,
+    #'   or `NULL`
     set_col_types = function(x){
+      if (is.list(x)){
+        assert(
+          all(vapply(x, is_scalar_character, logical(1))),
+          "If `col_types` is a list, all its elements must be character scalars"
+        )
+        x <- named_list_to_vector(x, "col_types")
+      }
+
       if (!is.null(x)){
         assert(is.character(x))
         assert(identical(length(names(x)), length(x)))
@@ -113,7 +172,29 @@ LayoutDbi <- R6::R6Class(
     },
 
 
+    #' @description Set the columns that store several fields as JSON
+    #' @param x the name of one column, a named `list` of [Serializer] objects, or
+    #'   `NULL`. See section *Storing Custom Fields as JSON*.
     set_serialized_cols = function(x){
+      if (is_scalar_character(x)){
+        x <- setNames(list(SerializerJson$new()), x)
+      }
+
+      if (!is.null(x)){
+        assert(
+          is.list(x) && is_fully_named(x),
+          "`serialized_cols` must be the name of one column or a named list of ",
+          "<Serializer> objects"
+        )
+        for (nm in names(x)){
+          assert(
+            inherits(x[[nm]], "Serializer"),
+            "`serialized_cols` must contain <Serializer> objects, but '", nm,
+            "' is a ", class_fmt(x[[nm]])
+          )
+        }
+      }
+
       private$.serialized_cols <- x
       invisible(self)
     },
@@ -155,8 +236,8 @@ LayoutDbi <- R6::R6Class(
     },
 
 
-    #' @field names of the columns that contain data that has been serialized
-    #'   to JSON strings
+    #' @field serialized_cols a named `list` of [Serializer] objects. The names are
+    #'   the columns that contain data that has been serialized to JSON strings
     serialized_cols = function(){
       get(".serialized_cols", envir = private)
     },

@@ -82,9 +82,20 @@ the subject of the digest (for example, the E-mail subject).}
 \if{html}{\out{<a id="method-AppenderDigest-set_subject_layout"></a>}}
 \if{latex}{\out{\hypertarget{method-AppenderDigest-set_subject_layout}{}}}
 \subsection{Method \code{set_subject_layout()}}{
+Set the layout for the subject
 \subsection{Usage}{
 \if{html}{\out{<div class="r">}}\preformatted{AppenderDigest$set_subject_layout(layout)}\if{html}{\out{</div>}}
 }
 
+\subsection{Arguments}{
+\if{html}{\out{<div class="arguments">}}
+\describe{
+\item{\code{layout}}{a \link[lgr:Layout]{lgr::Layout}, or a \code{character} scalar \code{x} as a shortcut for
+\code{LayoutFormat$new(fmt = x)}. In config files, only a string is possible,
+e.g. \code{subject_layout: "[myapp] \%L: \%m"}. The string is a format, not the
+name of an entry of the section \code{layouts}.}
+}
+\if{html}{\out{</div>}}
+}
 }
 }

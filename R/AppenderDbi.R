@@ -51,6 +51,35 @@
 #' `table`. If `table` does not exist in the database and you start logging, a
 #' new table will be created with the `col_types` from `layout`.
 #'
+#'
+#' @section Config Files:
+#'
+#' In config files for `lgr::load_config()` (requires lgr 0.6.0), `conn` is the
+#' name of a function that returns the connection:
+#'
+#' ```yaml
+#' appenders:
+#'   db:
+#'     class: lgrExtra::AppenderDbi
+#'     conn: { ref: "mypkg::connect_log_db" }
+#'     table: log
+#'
+#' loggers:
+#'   root:
+#'     appenders: db
+#' ```
+#'
+#' The function is called once, without arguments, when the Appender is created.
+#' It should return a new connection on each call, because the Appender closes the
+#' connection when it is removed, for example when another config is loaded. If the
+#' function returns a connection that is also used elsewhere, set
+#' `close_on_exit: false`.
+#'
+#' `load_config()` creates all appenders of a config, also those that no logger
+#' uses. If the database cannot be reached, it fails and no logger is modified. Set
+#' `enabled: false` for the appender to prevent this. `lgr::validate_config()` does
+#' not connect to the database.
+#'
 #' @template appender
 #'
 #' @examples
@@ -75,7 +104,12 @@ AppenderDbi <- R6::R6Class(
   cloneable = FALSE,
   public = list(
 
-    #' @param conn,table see section *Fields*
+    #' @param conn a [DBI connection][DBI::dbConnect], or a `function` without
+    #'   arguments that returns one. See section *Config Files*.
+    #' @param table see section *Fields*
+    #' @param close_on_exit `TRUE` or `FALSE`. Close the database connection when
+    #'   the Appender is removed? Use `FALSE` if the connection is also used
+    #'   elsewhere.
     #' @param threshold,flush_threshold,layout,buffer_size see [lgr::AppenderBuffer]
     initialize = function(
       conn,
@@ -91,6 +125,9 @@ AppenderDbi <- R6::R6Class(
       filters = NULL
     ){
       assert_namespace("DBI", "data.table", "jsonlite")
+
+      # must come first, because the default `layout` depends on `conn`
+      conn <- resolve_connection(conn, "DBIConnection", "conn")
 
       # appender
       self$set_threshold(threshold)

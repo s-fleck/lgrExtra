@@ -90,6 +90,15 @@ see \link{AppenderMail} for details
 )}\if{html}{\out{</div>}}
 }
 
+\subsection{Arguments}{
+\if{html}{\out{<div class="arguments">}}
+\describe{
+\item{\code{subject_layout}}{A \link[lgr:Layout]{lgr::Layout}, or a format string for
+\link[lgr:LayoutFormat]{lgr::LayoutFormat}, e.g. \code{"[myapp] \%L: \%m"}. The string is a format, not
+the name of a layout in a config file.}
+}
+\if{html}{\out{</div>}}
+}
 }
 \if{html}{\out{<hr>}}
 \if{html}{\out{<a id="method-AppenderGmail-flush"></a>}}

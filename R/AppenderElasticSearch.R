@@ -7,6 +7,30 @@
 #' **NOTE**: **Maturing**; not yet fully documented but well tested in
 #'   a production scenario
 #'
+#' @section Config Files:
+#'
+#' In config files for `lgr::load_config()` (requires lgr 0.6.0), `conn` is the
+#' name of a function that returns the connection:
+#'
+#' ```yaml
+#' appenders:
+#'   elastic:
+#'     class: lgrExtra::AppenderElasticSearch
+#'     conn: { ref: "mypkg::connect_elastic" }
+#'     index: my-app-log
+#'
+#' loggers:
+#'   root:
+#'     appenders: elastic
+#' ```
+#'
+#' The function is called once, without arguments, when the Appender is created.
+#'
+#' `load_config()` creates all appenders of a config, also those that no logger
+#' uses. If Elasticsearch cannot be reached, it fails and no logger is modified. Set
+#' `enabled: false` for the appender to prevent this. `lgr::validate_config()` does
+#' not connect to Elasticsearch.
+#'
 #' @template appender
 #'
 #' @export
@@ -16,7 +40,9 @@ AppenderElasticSearch <- R6::R6Class(
   cloneable = FALSE,
   public = list(
 
-    #' @param conn,index see section *Fields*
+    #' @param conn an [ElasticSearch connection][elastic::connect], or a `function`
+    #'   without arguments that returns one. See section *Config Files*.
+    #' @param index see section *Fields*
     #' @param threshold,flush_threshold,layout,buffer_size see [lgr::AppenderBuffer]
     initialize = function(
     conn,
@@ -32,6 +58,7 @@ AppenderElasticSearch <- R6::R6Class(
     filters = NULL
     ){
       assert_namespace("elastic", "data.table", "jsonlite")
+      conn <- resolve_connection(conn, "Elasticsearch", "conn")
 
       # appender
       self$set_threshold(threshold)

@@ -35,6 +35,34 @@
 #' It is recommended to create the target table first using an `SQL CREATE TABLE`
 #' statement for more control and safety.
 #'
+#' @section Config Files:
+#'
+#' In config files for `lgr::load_config()` (requires lgr 0.6.0), `pool` is the
+#' name of a function that returns the pool:
+#'
+#' ```yaml
+#' appenders:
+#'   db:
+#'     class: lgrExtra::AppenderPool
+#'     pool: { ref: "mypkg::get_pool" }
+#'     table: log
+#'
+#' loggers:
+#'   root:
+#'     appenders: db
+#' ```
+#'
+#' The function is called once, without arguments, when the Appender is created. It
+#' may return a pool that is also used elsewhere, because the Appender does not
+#' close it by default. If the function creates a pool that only this Appender uses,
+#' set `close_on_exit: true`, so that the pool is closed when the Appender is
+#' removed or cannot be created.
+#'
+#' `load_config()` creates all appenders of a config, also those that no logger
+#' uses. If the database cannot be reached, it fails and no logger is modified. Set
+#' `enabled: false` for the appender to prevent this. `lgr::validate_config()` does
+#' not connect to the database.
+#'
 #' @template appender
 #'
 #' @examples
@@ -65,13 +93,17 @@ AppenderPool <- R6::R6Class(
   cloneable = FALSE,
 
   public = list(
-    #' @param pool,table see section *Fields*
+    #' @param pool a [pool][pool::dbPool], or a `function` without arguments that
+    #'   returns one. See section *Config Files*.
+    #' @param table see section *Fields*
+    #' @param close_on_exit `TRUE` or `FALSE`. Close the pool when the Appender is
+    #'   removed? Only use `TRUE` if the pool is not used elsewhere.
     #' @param threshold,flush_threshold,layout,buffer_size see [lgr::AppenderBuffer]
     initialize = function(
       pool,
       table,
       threshold = NA_integer_,
-      layout = select_dbi_layout(pool::poolCheckout(pool), table),
+      layout = select_pool_layout(pool, table),
       close_on_exit = FALSE,  # Changed default to FALSE since pool manages connections
       buffer_size = 0,
       flush_threshold = "error",
@@ -81,6 +113,15 @@ AppenderPool <- R6::R6Class(
       filters = NULL
     ){
       assert_namespace("DBI", "data.table", "jsonlite", "pool")
+
+      # must come first, because the default `layout` depends on `pool`
+      if (is.function(pool)){
+        pool <- resolve_connection(pool, "Pool", "pool")
+
+        # the finalizer does not run if the constructor fails
+        initialized <- FALSE
+        on.exit(if (!initialized && isTRUE(close_on_exit)) pool::poolClose(pool))
+      }
 
       # appender
       self$set_threshold(threshold)
@@ -108,7 +149,7 @@ AppenderPool <- R6::R6Class(
 
       # Check if table exists and create if needed
       conn <- pool::poolCheckout(pool)
-      on.exit(pool::poolReturn(conn))
+      on.exit(pool::poolReturn(conn), add = TRUE, after = FALSE)
 
       if (DBI::dbExistsTable(conn, self$table)){
         # do nothing
@@ -153,6 +194,7 @@ AppenderPool <- R6::R6Class(
         )
       )
 
+      initialized <- TRUE
       self
     },
 
@@ -385,3 +427,14 @@ AppenderPool <- R6::R6Class(
     .columns = NULL
   )
 )
+
+
+
+
+# helpers -----------------------------------------------------------------
+
+select_pool_layout <- function(pool, table){
+  conn <- pool::poolCheckout(pool)
+  on.exit(pool::poolReturn(conn))
+  select_dbi_layout(conn, table)
+}

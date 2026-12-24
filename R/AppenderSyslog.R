@@ -68,18 +68,16 @@ AppenderSyslog <- R6::R6Class(
     #'  * a named `character` vector mapping whose names are log
     #'    levels as understood by [rsyslog::syslog()] and whose values are [lgr
     #'    log levels][lgr::log_levels] (either `character` or `numeric`)
+    #'  * a named `list`, which is how mappings in config files are read. An
+    #'    element may contain several lgr log levels, e.g.
+    #'    `syslog_levels: { ERR: [fatal, error], INFO: info, DEBUG: [debug, trace] }`
     #'  * a `function` that takes a vector of lgr log levels as input and
     #'    returns a `character` vector of log levels for [rsyslog::syslog()].
     set_syslog_levels = function(x){
       if (is.function(x)){
         private$.syslog_levels <- x
       } else {
-        assert(all_are_distinct(unname(x)))
-        assert(is_equal_length(x, names(x)))
-        private$.syslog_levels <- structure(
-          standardize_log_levels(unname(x)),
-          names = names(x)
-        )
+        private$.syslog_levels <- standardize_syslog_levels(x)
       }
 
       self
@@ -101,7 +99,7 @@ AppenderSyslog <- R6::R6Class(
     #'  if `NULL` defaults to the logger name
     identifier    = function() get(".identifier", private),
 
-    #' @field syslog_levels. Either a named `character` vector or a `function`
+    #' @field syslog_levels Either a named `character` vector or a `function`
     #'   mapping lgr [lgr::log_levels] to rsyslog log levels. See
     #'   `$set_syslog_levels()`.
     syslog_levels = function() get(".syslog_levels", private)
@@ -132,3 +130,21 @@ AppenderSyslog <- R6::R6Class(
   )
 )
 
+
+
+
+# helpers -----------------------------------------------------------------
+
+standardize_syslog_levels <- function(x){
+  if (is.list(x)){
+    # convert each element on its own, because names and numbers can be mixed
+    x <- named_list_to_vector(lapply(x, standardize_log_levels), "syslog_levels")
+  }
+
+  assert(all_are_distinct(unname(x)))
+  assert(is_equal_length(x, names(x)))
+  structure(
+    standardize_log_levels(unname(x)),
+    names = names(x)
+  )
+}
