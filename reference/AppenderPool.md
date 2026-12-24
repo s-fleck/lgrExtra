@@ -219,5 +219,5 @@ if (requireNamespace("RSQLite") && requireNamespace("pool")){
 #> Loading required namespace: pool
 #> creating 'log' with columns: level integer, timestamp TEXT, logger TEXT, caller TEXT, msg TEXT
 #>   level           timestamp    logger caller  msg
-#> 1   400 2026-12-24 07:37:01 test/pool   eval test
+#> 1   400 2026-12-24 07:38:48 test/pool   eval test
 ```
