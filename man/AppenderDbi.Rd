@@ -58,6 +58,35 @@ settings based on \code{conn} and - if it exists in the database already -
 new table will be created with the \code{col_types} from \code{layout}.
 }
 
+\section{Config Files}{
+
+
+In config files for \code{lgr::load_config()} (requires lgr 0.6.0), \code{conn} is the
+name of a function that returns the connection:
+
+\if{html}{\out{<div class="sourceCode yaml">}}\preformatted{appenders:
+  db:
+    class: lgrExtra::AppenderDbi
+    conn: \{ ref: "mypkg::connect_log_db" \}
+    table: log
+
+loggers:
+  root:
+    appenders: db
+}\if{html}{\out{</div>}}
+
+The function is called once, without arguments, when the Appender is created.
+It should return a new connection on each call, because the Appender closes the
+connection when it is removed, for example when another config is loaded. If the
+function returns a connection that is also used elsewhere, set
+\code{close_on_exit: false}.
+
+\code{load_config()} creates all appenders of a config, also those that no logger
+uses. If the database cannot be reached, it fails and no logger is modified. Set
+\code{enabled: false} for the appender to prevent this. \code{lgr::validate_config()} does
+not connect to the database.
+}
+
 \examples{
 if (requireNamespace("RSQLite")){
   app <- AppenderDbi$new(
@@ -166,9 +195,16 @@ database table}
 \subsection{Arguments}{
 \if{html}{\out{<div class="arguments">}}
 \describe{
-\item{\code{conn, table}}{see section \emph{Fields}}
+\item{\code{conn}}{a \link[DBI:dbConnect]{DBI connection}, or a \code{function} without
+arguments that returns one. See section \emph{Config Files}.}
+
+\item{\code{table}}{see section \emph{Fields}}
 
 \item{\code{threshold, flush_threshold, layout, buffer_size}}{see \link[lgr:AppenderBuffer]{lgr::AppenderBuffer}}
+
+\item{\code{close_on_exit}}{\code{TRUE} or \code{FALSE}. Close the database connection when
+the Appender is removed? Use \code{FALSE} if the connection is also used
+elsewhere.}
 }
 \if{html}{\out{</div>}}
 }

@@ -47,6 +47,35 @@ It is recommended to create the target table first using an \verb{SQL CREATE TAB
 statement for more control and safety.
 }
 
+\section{Config Files}{
+
+
+In config files for \code{lgr::load_config()} (requires lgr 0.6.0), \code{pool} is the
+name of a function that returns the pool:
+
+\if{html}{\out{<div class="sourceCode yaml">}}\preformatted{appenders:
+  db:
+    class: lgrExtra::AppenderPool
+    pool: \{ ref: "mypkg::get_pool" \}
+    table: log
+
+loggers:
+  root:
+    appenders: db
+}\if{html}{\out{</div>}}
+
+The function is called once, without arguments, when the Appender is created. It
+may return a pool that is also used elsewhere, because the Appender does not
+close it by default. If the function creates a pool that only this Appender uses,
+set \code{close_on_exit: true}, so that the pool is closed when the Appender is
+removed or cannot be created.
+
+\code{load_config()} creates all appenders of a config, also those that no logger
+uses. If the database cannot be reached, it fails and no logger is modified. Set
+\code{enabled: false} for the appender to prevent this. \code{lgr::validate_config()} does
+not connect to the database.
+}
+
 \examples{
 if (requireNamespace("RSQLite") && requireNamespace("pool")){
   pool <- pool::dbPool(
@@ -144,7 +173,7 @@ database table}
   pool,
   table,
   threshold = NA_integer_,
-  layout = select_dbi_layout(pool::poolCheckout(pool), table),
+  layout = select_pool_layout(pool, table),
   close_on_exit = FALSE,
   buffer_size = 0,
   flush_threshold = "error",
@@ -158,9 +187,15 @@ database table}
 \subsection{Arguments}{
 \if{html}{\out{<div class="arguments">}}
 \describe{
-\item{\code{pool, table}}{see section \emph{Fields}}
+\item{\code{pool}}{a \link[pool:dbPool]{pool}, or a \code{function} without arguments that
+returns one. See section \emph{Config Files}.}
+
+\item{\code{table}}{see section \emph{Fields}}
 
 \item{\code{threshold, flush_threshold, layout, buffer_size}}{see \link[lgr:AppenderBuffer]{lgr::AppenderBuffer}}
+
+\item{\code{close_on_exit}}{\code{TRUE} or \code{FALSE}. Close the pool when the Appender is
+removed? Only use \code{TRUE} if the pool is not used elsewhere.}
 }
 \if{html}{\out{</div>}}
 }

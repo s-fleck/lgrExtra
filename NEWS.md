@@ -4,6 +4,21 @@
 - Add `httr2_req_callback` to `AppenderDynatrace` for modifying the request
   before it is sent (e.g. to configure retries, timeouts or a proxy)
 - `AppenderDynatrace` now sends `charset=utf-8` in the `Content-Type` header
+- All appenders can be used in config files for `lgr::load_config()` (requires
+  lgr 0.6.0). The README and the help pages contain examples:
+  - `conn` of `AppenderDbi` and `AppenderElasticSearch`, and `pool` of
+    `AppenderPool`, can be a function that returns the connection
+  - `subject_layout` of `AppenderSendmail`, `AppenderGmail` and
+    `AppenderPushbullet` can be a format string, e.g. `"[myapp] %L: %m"`
+  - `serialized_cols` of the DBI layouts can be the name of one column, which
+    receives the custom fields and `rawMsg` as JSON
+  - `col_types` of the DBI layouts and `syslog_levels` of `AppenderSyslog` can be
+    a named `list`
+- `serialized_cols` of the DBI layouts must now be a named list of `Serializer`
+  objects, or one column name. Everything else is an error. This includes custom
+  serializers that do not inherit from `Serializer`
+- Fix `AppenderPool` never returning a connection to the pool if `layout` was not
+  set, so that it could not be created with a pool of size 1
 
 
 # 0.2.2

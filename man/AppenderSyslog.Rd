@@ -38,22 +38,13 @@ Other Appenders:
 \section{Super classes}{
 \code{\link[lgr:Filterable]{lgr::Filterable}} -> \code{\link[lgr:Appender]{lgr::Appender}} -> \code{AppenderSyslog}
 }
-\section{Public fields}{
-\if{html}{\out{<div class="r6-fields">}}
-\describe{
-\item{\code{syslog_levels.}}{Either a named \code{character} vector or a \code{function}
-mapping lgr \link[lgr:get_log_levels]{lgr::log_levels} to rsyslog log levels. See
-\verb{$set_syslog_levels()}.}
-}
-\if{html}{\out{</div>}}
-}
 \section{Active bindings}{
 \if{html}{\out{<div class="r6-active-bindings">}}
 \describe{
 \item{\code{identifier}}{\code{character} scalar. A string identifying the process;
 if \code{NULL} defaults to the logger name}
 
-\item{\code{syslog_levels.}}{Either a named \code{character} vector or a \code{function}
+\item{\code{syslog_levels}}{Either a named \code{character} vector or a \code{function}
 mapping lgr \link[lgr:get_log_levels]{lgr::log_levels} to rsyslog log levels. See
 \verb{$set_syslog_levels()}.}
 }
@@ -121,6 +112,9 @@ Define conversion between lgr and syslog log levels
 \item{\code{x}}{\itemize{
 \item a named \code{character} vector mapping whose names are log
 levels as understood by \code{\link[rsyslog:syslog]{rsyslog::syslog()}} and whose values are \link[lgr:get_log_levels]{lgr log levels} (either \code{character} or \code{numeric})
+\item a named \code{list}, which is how mappings in config files are read. An
+element may contain several lgr log levels, e.g.
+\verb{syslog_levels: \{ ERR: [fatal, error], INFO: info, DEBUG: [debug, trace] \}}
 \item a \code{function} that takes a vector of lgr log levels as input and
 returns a \code{character} vector of log levels for \code{\link[rsyslog:syslog]{rsyslog::syslog()}}.
 }}

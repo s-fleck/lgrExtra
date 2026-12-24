@@ -126,7 +126,9 @@ Other Digest Appenders:
 \describe{
 \item{\code{threshold, flush_threshold, layout, buffer_size}}{see \link[lgr:AppenderBuffer]{lgr::AppenderBuffer}}
 
-\item{\code{subject_layout}}{A \link[lgr:LayoutFormat]{lgr::LayoutFormat} object.}
+\item{\code{subject_layout}}{A \link[lgr:Layout]{lgr::Layout}, or a format string for
+\link[lgr:LayoutFormat]{lgr::LayoutFormat}, e.g. \code{"[myapp] \%L: \%m"}. The string is a format, not the
+name of a layout in a config file.}
 
 \item{\code{recipients, email, channel, devices, apikey}}{see \link[RPushbullet:pbPost]{RPushbullet::pbPost}}
 }

@@ -23,8 +23,20 @@ AppenderDigest <-  R6::R6Class(
       stop(CannotInitializeAbstractClassError())
     },
 
+    #' @description Set the layout for the subject
+    #' @param layout a [lgr::Layout], or a `character` scalar `x` as a shortcut for
+    #'   `LayoutFormat$new(fmt = x)`. In config files, only a string is possible,
+    #'   e.g. `subject_layout: "[myapp] %L: %m"`. The string is a format, not the
+    #'   name of an entry of the section `layouts`.
     set_subject_layout = function(layout){
-      assert(inherits(layout, "Layout"))
+      if (is_scalar_character(layout)){
+        layout <- LayoutFormat$new(fmt = layout)
+      }
+      assert(
+        inherits(layout, "Layout"),
+        "`subject_layout` must be a <Layout> or a format string, not ",
+        class_fmt(layout)
+      )
       private$.subject_layout <- layout
       invisible(self)
     }
@@ -84,7 +96,9 @@ AppenderPushbullet <- R6::R6Class(
   public = list(
   #' @param recipients,email,channel,devices,apikey see [RPushbullet::pbPost]
   #' @param threshold,flush_threshold,layout,buffer_size see [lgr::AppenderBuffer]
-  #' @param subject_layout A [lgr::LayoutFormat] object.
+  #' @param subject_layout A [lgr::Layout], or a format string for
+  #'   [lgr::LayoutFormat], e.g. `"[myapp] %L: %m"`. The string is a format, not the
+  #'   name of a layout in a config file.
     initialize = function(
       threshold = NA_integer_,
       flush_threshold = "fatal",
@@ -374,6 +388,9 @@ AppenderSendmail <- R6::R6Class(
   public = list(
     #' @description
     #' see [AppenderMail] for details
+    #' @param subject_layout A [lgr::Layout], or a format string for
+    #'   [lgr::LayoutFormat], e.g. `"[myapp] %L: %m"`. The string is a format, not
+    #'   the name of a layout in a config file.
     initialize = function(
       to,
       control,
@@ -517,6 +534,9 @@ AppenderGmail <- R6::R6Class(
   public = list(
 
     #' @description see [AppenderMail] for details
+    #' @param subject_layout A [lgr::Layout], or a format string for
+    #'   [lgr::LayoutFormat], e.g. `"[myapp] %L: %m"`. The string is a format, not
+    #'   the name of a layout in a config file.
     initialize = function(
       to,
       threshold = NA_integer_,

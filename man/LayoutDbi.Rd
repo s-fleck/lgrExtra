@@ -50,6 +50,54 @@ an \link[R6:R6Class]{R6::R6} class that inherits from \code{LayoutDbi} and choos
 defaults for \verb{$format_table_name}, \verb{$format_colnames} and \verb{$format_data}.
 }
 
+\section{Storing Custom Fields as JSON}{
+
+
+\code{serialized_cols} defines text columns that store several fields of an event as
+JSON. It is either
+\itemize{
+\item the name of one column, e.g. \code{"fields"}, as a shortcut for
+\code{list(fields = SerializerJson$new())}, or
+\item a named \code{list} of \link{Serializer} objects. The names are the names of the
+columns. Custom serializers must inherit from \link{Serializer}.
+}
+
+With the shortcut, the column receives \code{rawMsg} and all atomic custom fields of
+the event, also those that have a column of their own, but no \code{list} values. The
+column must exist in the database table, or be part of \code{col_types} if the table is
+created by the appender.
+
+\code{LayoutPostgres}, \code{LayoutMySql}, \code{LayoutRjdbc} and \code{LayoutRjdbcDb2} do not have
+the argument \code{serialized_cols}.
+}
+
+\section{Config Files}{
+
+
+In config files for \code{lgr::load_config()} (requires lgr 0.6.0), \code{col_types} is a
+mapping and \code{serialized_cols} the name of one column:
+
+\if{html}{\out{<div class="sourceCode yaml">}}\preformatted{appenders:
+  db:
+    class: lgrExtra::AppenderDbi
+    conn: \{ ref: "mypkg::connect_log_db" \}
+    table: log
+    layout:
+      class: lgrExtra::LayoutSqlite
+      col_types:
+        level: integer
+        timestamp: TEXT
+        logger: TEXT
+        msg: TEXT
+        fields: TEXT
+      serialized_cols: fields
+
+loggers:
+  root:
+    appenders: db
+}\if{html}{\out{</div>}}
+}
+
 \seealso{
 \code{\link[=select_dbi_layout]{select_dbi_layout()}}, \link[DBI:DBI-package]{DBI::DBI},
 
@@ -78,9 +126,6 @@ names of the data frame to be inserted into the database.}
 \item{\code{format_data}}{a \code{function} to format the data before
 inserting into the database. The function will be applied to the whole
 data frame.}
-
-\item{\code{names}}{of the columns that contain data that has been serialized
-to JSON strings}
 }
 \if{html}{\out{</div>}}
 }
@@ -93,8 +138,8 @@ similar Appenders to create a new database table on instantiation of
 the Appender. If the target database table already exists, \code{col_types}
 is not used.}
 
-\item{\code{names}}{of the columns that contain data that has been serialized
-to JSON strings}
+\item{\code{serialized_cols}}{a named \code{list} of \link{Serializer} objects. The names are
+the columns that contain data that has been serialized to JSON strings}
 
 \item{\code{col_names}}{column names of the target table (the same as
 \code{names(lo$col_types)})}
@@ -149,19 +194,37 @@ to JSON strings}
 \if{html}{\out{<a id="method-LayoutDbi-set_col_types"></a>}}
 \if{latex}{\out{\hypertarget{method-LayoutDbi-set_col_types}{}}}
 \subsection{Method \code{set_col_types()}}{
+Set the column types
 \subsection{Usage}{
 \if{html}{\out{<div class="r">}}\preformatted{LayoutDbi$set_col_types(x)}\if{html}{\out{</div>}}
 }
 
+\subsection{Arguments}{
+\if{html}{\out{<div class="arguments">}}
+\describe{
+\item{\code{x}}{a named \code{character} vector, a named \code{list} of \code{character} scalars,
+or \code{NULL}}
+}
+\if{html}{\out{</div>}}
+}
 }
 \if{html}{\out{<hr>}}
 \if{html}{\out{<a id="method-LayoutDbi-set_serialized_cols"></a>}}
 \if{latex}{\out{\hypertarget{method-LayoutDbi-set_serialized_cols}{}}}
 \subsection{Method \code{set_serialized_cols()}}{
+Set the columns that store several fields as JSON
 \subsection{Usage}{
 \if{html}{\out{<div class="r">}}\preformatted{LayoutDbi$set_serialized_cols(x)}\if{html}{\out{</div>}}
 }
 
+\subsection{Arguments}{
+\if{html}{\out{<div class="arguments">}}
+\describe{
+\item{\code{x}}{the name of one column, a named \code{list} of \link{Serializer} objects, or
+\code{NULL}. See section \emph{Storing Custom Fields as JSON}.}
+}
+\if{html}{\out{</div>}}
+}
 }
 \if{html}{\out{<hr>}}
 \if{html}{\out{<a id="method-LayoutDbi-sql_create_table"></a>}}
