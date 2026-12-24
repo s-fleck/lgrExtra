@@ -141,6 +141,6 @@ if (requireNamespace("rsyslog", quietly = TRUE) && Sys.info()[["sysname"]] == "L
 
   invisible(lg$config(NULL))  # cleanup
 }
-#> INFO  [08:25:59.865] A test message
+#> INFO  [08:44:34.286] A test message
 #> [1] 0
 ```

@@ -98,20 +98,61 @@ are still <strong>experimental</strong>.</p>
 <span>  cols <span class="op">=</span> <span class="st">"*"</span>,</span>
 <span>  cols_exclude <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"level"</span>, <span class="st">"timestamp"</span>, <span class="st">"logger"</span>, <span class="st">"caller"</span>, <span class="st">"msg"</span><span class="op">)</span>,</span>
 <span>  col_filter <span class="op">=</span> <span class="va">is.atomic</span>,</span>
-<span>  max_nchar <span class="op">=</span> <span class="fl">2048L</span>,</span>
+<span>  max_nchar <span class="op">=</span> <span class="cn">Inf</span>,</span>
 <span>  auto_unbox <span class="op">=</span> <span class="cn">TRUE</span></span>
 <span><span class="op">)</span></span></code></pre></div><p></p></div>
 </div>
 
+<div class="section">
+<h4 id="arguments-1">Arguments<a class="anchor" aria-label="anchor" href="#arguments-1"></a></h4>
+<p></p><div class="arguments"><dl><dt><code>cols</code></dt>
+<dd><p>currently not used</p></dd>
+
+
+<dt><code>cols_exclude</code></dt>
+<dd><p><code>character</code> vector. Names of fields that are not
+serialized.</p></dd>
+
+
+<dt><code>col_filter</code></dt>
+<dd><p>a <code>function</code> that returns <code>TRUE</code> for the values that
+should be serialized.</p></dd>
+
+
+<dt><code>max_nchar</code></dt>
+<dd><p><code>numeric</code> scalar. Maximum number of characters of the JSON
+string, e.g. the size of the database column. If the JSON is longer, the
+largest fields are dropped with a warning until it fits. The default is
+no limit.</p></dd>
+
+
+<dt><code>auto_unbox</code></dt>
+<dd><p>passed on to <code><a href="https://rdrr.io/pkg/jsonlite/man/fromJSON.html" class="external-link">jsonlite::toJSON()</a></code>.</p></dd>
+
+
+</dl><p></p></div>
+</div>
 
 </div><p></p><hr><a id="method-SerializerJson-serialize"></a><div class="section">
 <h3 id="method-serialize-">Method <code><a href="https://rdrr.io/r/base/serialize.html" class="external-link">serialize()</a></code><a class="anchor" aria-label="anchor" href="#method-serialize-"></a></h3>
-
-<div class="section">
+<p>Serialize the fields of an event</p><div class="section">
 <h4 id="usage-2">Usage<a class="anchor" aria-label="anchor" href="#usage-2"></a></h4>
 <p></p><div class="r"><div class="sourceCode"><pre><code><span><span class="va">SerializerJson</span><span class="op">$</span><span class="fu">serialize</span><span class="op">(</span><span class="va">event</span><span class="op">)</span></span></code></pre></div><p></p></div>
 </div>
 
+<div class="section">
+<h4 id="arguments-2">Arguments<a class="anchor" aria-label="anchor" href="#arguments-2"></a></h4>
+<p></p><div class="arguments"><dl><dt><code>event</code></dt>
+<dd><p>a <a href="https://s-fleck.github.io/lgr/reference/LogEvent.html" class="external-link">lgr::LogEvent</a>.</p></dd>
+
+
+</dl><p></p></div>
+</div>
+<div class="section">
+<h4 id="returns">Returns<a class="anchor" aria-label="anchor" href="#returns"></a></h4>
+<p>a JSON string, or <code>NA</code> if there are no fields to serialize or none
+fits within <code>max_nchar</code>.</p>
+</div>
 
 </div><p></p><hr><a id="method-SerializerJson-clone"></a><div class="section">
 <h3 id="method-clone--1">Method <code>clone()</code><a class="anchor" aria-label="anchor" href="#method-clone--1"></a></h3>
@@ -121,7 +162,7 @@ are still <strong>experimental</strong>.</p>
 </div>
 
 <div class="section">
-<h4 id="arguments-1">Arguments<a class="anchor" aria-label="anchor" href="#arguments-1"></a></h4>
+<h4 id="arguments-3">Arguments<a class="anchor" aria-label="anchor" href="#arguments-3"></a></h4>
 <p></p><div class="arguments"><dl><dt><code>deep</code></dt>
 <dd><p>Whether to make a deep clone.</p></dd>
 
@@ -146,7 +187,7 @@ are still <strong>experimental</strong>.</p>
 <span class="r-out co"><span class="r-pr">#&gt;</span>     cols: *</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>     cols_exclude: level timestamp logger caller msg</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>     initialize: function (cols = "*", cols_exclude = c("level", "timestamp", </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>     max_nchar: function (x, type = "chars", allowNA = FALSE, keepNA = NA) </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>     max_nchar: Inf</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>     serialize: function (event) </span>
 </code></pre></div>
     </div>

@@ -268,5 +268,5 @@ if (requireNamespace("RSQLite")){
 #> Loading required namespace: RSQLite
 #> creating 'log' with columns: level integer, timestamp TEXT, logger TEXT, caller TEXT, msg TEXT
 #>   level           timestamp   logger caller  msg
-#> 1   400 2026-12-24 08:25:55 test/dbi   eval test
+#> 1   400 2026-12-24 08:44:30 test/dbi   eval test
 ```

@@ -58,17 +58,58 @@ The objects of this class are cloneable with this method.
       cols = "*",
       cols_exclude = c("level", "timestamp", "logger", "caller", "msg"),
       col_filter = is.atomic,
-      max_nchar = 2048L,
+      max_nchar = Inf,
       auto_unbox = TRUE
     )
+
+#### Arguments
+
+- `cols`:
+
+  currently not used
+
+- `cols_exclude`:
+
+  `character` vector. Names of fields that are not serialized.
+
+- `col_filter`:
+
+  a `function` that returns `TRUE` for the values that should be
+  serialized.
+
+- `max_nchar`:
+
+  `numeric` scalar. Maximum number of characters of the JSON string,
+  e.g. the size of the database column. If the JSON is longer, the
+  largest fields are dropped with a warning until it fits. The default
+  is no limit.
+
+- `auto_unbox`:
+
+  passed on to
+  [`jsonlite::toJSON()`](https://rdrr.io/pkg/jsonlite/man/fromJSON.html).
 
 ------------------------------------------------------------------------
 
 ### Method [`serialize()`](https://rdrr.io/r/base/serialize.html)
 
+Serialize the fields of an event
+
 #### Usage
 
     SerializerJson$serialize(event)
+
+#### Arguments
+
+- `event`:
+
+  a
+  [lgr::LogEvent](https://s-fleck.github.io/lgr/reference/LogEvent.html).
+
+#### Returns
+
+a JSON string, or `NA` if there are no fields to serialize or none fits
+within `max_nchar`.
 
 ------------------------------------------------------------------------
 
@@ -100,6 +141,6 @@ SerializerJson$new()
 #>     cols: *
 #>     cols_exclude: level timestamp logger caller msg
 #>     initialize: function (cols = "*", cols_exclude = c("level", "timestamp", 
-#>     max_nchar: function (x, type = "chars", allowNA = FALSE, keepNA = NA) 
+#>     max_nchar: Inf
 #>     serialize: function (event) 
 ```
