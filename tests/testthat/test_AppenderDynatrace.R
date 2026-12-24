@@ -38,6 +38,60 @@ test_that("AppenderDynatrace: appending works", {
     headers <- sent_request$headers
   }
 
-  expect_identical(headers[["Content-Type"]], "application/json")
+  expect_identical(headers[["Content-Type"]], "application/json; charset=utf-8")
   expect_identical(headers[["Authorization"]], "Api-Token hashbaz")
+})
+
+
+test_that("AppenderDynatrace: httr2_req_callback modifies the request", {
+  sent_request <- NULL
+  httr2::local_mocked_responses(function(req) {
+    sent_request <<- req
+    httr2::response(status_code = 204)
+  })
+  event <- lgr::LogEvent$new(lgr::Logger$new("dummy"), msg = "foo bar")
+  callback <- function(req) httr2::req_url_query(req, foo = "bar")
+
+  # set via constructor
+  app <- AppenderDynatrace$new(
+    url = "http://foo.bar",
+    api_key = "hashbaz",
+    httr2_req_callback = callback
+  )
+  expect_identical(app$httr2_req_callback, callback)
+  app$append(event)
+  expect_match(sent_request$url, "foo=bar", fixed = TRUE)
+
+  # NULL removes the callback
+  app$set_httr2_req_callback(NULL)
+  expect_null(app$httr2_req_callback)
+  app$append(event)
+  expect_no_match(sent_request$url, "foo=bar", fixed = TRUE)
+
+  # set via setter
+  app$set_httr2_req_callback(callback)
+  app$append(event)
+  expect_match(sent_request$url, "foo=bar", fixed = TRUE)
+})
+
+
+test_that("AppenderDynatrace: invalid httr2_req_callbacks are rejected", {
+  n_sent <- 0L
+  httr2::local_mocked_responses(function(req) {
+    n_sent <<- n_sent + 1L
+    httr2::response(status_code = 204)
+  })
+
+  app <- AppenderDynatrace$new(
+    url = "http://foo.bar",
+    api_key = "hashbaz",
+    flush_on_exit = FALSE
+  )
+  expect_error(app$set_httr2_req_callback("foo"), "is.function")
+
+  # callback that forgets to return the request
+  app$set_httr2_req_callback(function(req) NULL)
+  event <- lgr::LogEvent$new(lgr::Logger$new("dummy"), msg = "foo bar")
+  expect_error(app$append(event), "must return the modified httr2 request")
+  expect_identical(n_sent, 0L)
 })

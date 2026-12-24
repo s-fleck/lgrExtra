@@ -18,6 +18,8 @@ AppenderDynatrace <- R6::R6Class(
   public = list(
     #' @param url see section *Fields*
     #' @param threshold,flush_threshold,layout,buffer_size see [lgr::AppenderBuffer]
+    #' @param httr2_req_callback `NULL` or a `function` that takes an \pkg{httr2}
+    #'   request as its only argument and returns the modified request.
     initialize = function(
     url,
     api_key,
@@ -70,15 +72,32 @@ AppenderDynatrace <- R6::R6Class(
     },
 
 
-    #' @description a callback `function` to be applied to the httr2 request
+    #' @description Set a callback `function` that modifies the \pkg{httr2}
+    #'   request before it is sent, for example to configure retries, timeouts or
+    #'   a proxy.
+    #'
+    #'   The callback is called once per flush, not once per log event or retry.
+    #'   Please note that:
+    #'
+    #'   * The request contains the API token, so be careful when printing or
+    #'     storing it.
+    #'   * The callback must not log to a logger that uses this appender, as this
+    #'     can lead to infinite recursion.
+    #'   * Retries block the \R session. With the default `buffer_size = 0` this
+    #'     can delay individual log calls.
     #' @examples
-    #' # Use callback to add retry options ignore server cerificates
-    #' callback <- function(req){
-    #'   req <- httr2::req_retry(req, max_tries = 2)
-    #'   req <- httr2::req_options(req, ssl_verifypeer = 0L, ssl_verifyhost = 0L)
-    #'   req
+    #' if (requireNamespace("httr2", quietly = TRUE)) {
+    #'   app <- AppenderDynatrace$new(
+    #'     url = "https://example.com/api/v2/logs/ingest",
+    #'     api_key = "my-api-token"
+    #'   )
+    #'
+    #'   # Add a timeout and retry on transient errors
+    #'   app$set_httr2_req_callback(function(req) {
+    #'     req <- httr2::req_timeout(req, seconds = 10)
+    #'     httr2::req_retry(req, max_tries = 2)
+    #'   })
     #' }
-    #' dynatrace_appender$set_httr2_req_callback(callback)
     set_httr2_req_callback = function(httr2_req_callback){
       assert(is.null(httr2_req_callback) || is.function(httr2_req_callback))
       private[[".httr2_req_callback"]] <- httr2_req_callback
@@ -123,12 +142,20 @@ AppenderDynatrace <- R6::R6Class(
           # and also avoid magrittr
           request <- httr2::request(url)
           request <- httr2::req_method(request, "POST")
-          request <- httr2::req_headers(request, "Content-Type" = "application/json")
+          request <- httr2::req_headers(request, "Content-Type" = "application/json; charset=utf-8")
           request <- httr2::req_headers(request, Authorization = sprintf("Api-Token %s", self[["api_key"]]))
           request <- httr2::req_body_raw(request, json_body)
 
           if (!is.null(private[[".httr2_req_callback"]])){
             request <- private[[".httr2_req_callback"]](request)
+
+            if (!inherits(request, "httr2_request")){
+              stop(
+                "`httr2_req_callback` must return the modified httr2 request, ",
+                "not an object of class <", paste(class(request), collapse = "/"), ">",
+                call. = FALSE
+              )
+            }
           }
 
           response <- httr2::req_perform(request)
@@ -158,6 +185,12 @@ AppenderDynatrace <- R6::R6Class(
     #' @field api_key a `string` api_key. Also referred to as "Api Token"
     api_key = function(){
       private[[".api_key"]]
+    },
+
+    #' @field httr2_req_callback a `function` or `NULL`. See
+    #'   `$set_httr2_req_callback()`
+    httr2_req_callback = function(){
+      private[[".httr2_req_callback"]]
     }
   ),
 

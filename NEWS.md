@@ -1,6 +1,9 @@
 # 0.2.2.9000 (dev)
 
 - Add digits argument to `as_unix_epoch_ms()`
+- Add `httr2_req_callback` to `AppenderDynatrace` for modifying the request
+  before it is sent (e.g. to configure retries, timeouts or a proxy)
+- `AppenderDynatrace` now sends `charset=utf-8` in the `Content-Type` header
 
 
 # 0.2.2
